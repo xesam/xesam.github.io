@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN" color-mode="light">
+
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="xesam" />
+  <!-- Open Graph Description 简短摘要-->
+  
+  <!-- 用于搜索引擎的文章摘要 -->
+  
+  
+  
+  <title>
+    
+      HTTP 请求头是怎样从 nginx 传递到应用的（译） 
+      
+      
+      |
+    
+     xesam.github.io
+  </title>
+
+  
+    <link rel="apple-touch-icon" href="/images/favicon.png">
+    <link rel="icon" href="/images/favicon.png">
+  
+
+  <!-- Raleway-Font -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway&display=swap" rel="stylesheet">
+
+  <!-- hexo site css -->
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="//at.alicdn.com/t/font_1886449_67xjft27j1l.css" />
+  <!-- 代码块风格 -->
+  
+
+  <!-- jquery3.3.1 -->
+  
+    <script defer type="text/javascript" src="/plugins/jquery.min.js"></script>
+  
+
+  <!-- fancybox -->
+  
+    <link href="/plugins/jquery.fancybox.min.css" rel="stylesheet">
+    <script defer type="text/javascript" src="/plugins/jquery.fancybox.min.js"></script>
+  
+  
+<script src="/js/fancybox.js"></script>
+
+
+  
+
+  
+
+  <script>
+    var html = document.documentElement
+    const colorMode = localStorage.getItem('color-mode')
+    if (colorMode) {
+      document.documentElement.setAttribute('color-mode', colorMode)
+    }
+  </script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+  <body>
+    <div id="app">
+      <div class="header">
+  <div class="avatar">
+    <!-- <a href="/">
+      
+        <img src="/images/avatar.png" alt="">
+      
+    </a> -->
+    <div class="nickname"><a href="/">Just Do IT</a></div>
+  </div>
+  <div class="navbar">
+    <ul>
+      
+        <li class="nav-item" data-path="/">
+          <a href="/">Home</a>
+        </li>
+      
+        <li class="nav-item" data-path="/archives/">
+          <a href="/archives/">Archives</a>
+        </li>
+      
+        <li class="nav-item" data-path="/categories/">
+          <a href="/categories/">Categories</a>
+        </li>
+      
+        <li class="nav-item" data-path="/tags/">
+          <a href="/tags/">Tags</a>
+        </li>
+      
+    </ul>
+  </div>
+</div>
+
+
+<script src="/js/activeNav.js"></script>
+
+
+
+      <div class="flex-container">
+        <!-- 文章详情页，展示文章具体内容，url形式：https://yoursite/文章标题/ -->
+<!-- 同时为「标签tag」，「朋友friend」，「分类categories」，「关于about」页面的承载页面，具体展示取决于page.type -->
+
+
+  <!-- LaTex Display -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    }
+  </script>
+
+
+
+
+
+  <!-- clipboard -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.10/dist/clipboard.min.js"></script>
+  
+  
+<script src="/js/codeCopy.js"></script>
+
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+  <!-- 文章内容页 url形式：https://yoursite/文章标题/ -->
+  <div class="container post-details" id="post-details">
+    <div class="post-content">
+      <div class="post-title">HTTP 请求头是怎样从 nginx 传递到应用的（译）</div>
+      <div class="post-attach">
+        <span class="post-pubtime">
+          <!-- <i class="iconfont icon-updatetime mr-10" title="更新时间"></i> -->
+          <!-- 2026-12-16 14:12:48 -->
+          <i class="iconfont icon-updatetime mr-10"></i>
+          2017-12-31 08:00:00
+        </span>
+        
+              <span class="post-categories">
+                <i class="iconfont icon-bookmark" title="分类"></i>
+                
+                <span class="span--category">
+                  <a href="/categories/computer/" title="computer">
+                    <b>#</b> computer
+                  </a>
+                </span>
+                
+              </span>
+          
+              <span class="post-tags">
+                <i class="iconfont icon-tags mr-10" title="标签"></i>
+                
+                <span class="span--tag mr-8">
+                  <a href="/tags/computer/" title="computer">
+                    #computer
+                  </a>
+                </span>
+                
+              </span>
+          
+      </div>
+      <div class="markdown-body">
+        <h2 id="译者注"><a href="#译者注" class="headerlink" title="译者注"></a>译者注</h2><p>原文：<a target="_blank" rel="noopener" href="https://www.honeybadger.io/blog/how-cookies-and-other-http-headers-get-passed-from-nginx-to-rack-and-into-rails/">How HTTP headers get passed from nginx to your Ruby app</a>，作者 Starr Horne，发表于 2015 年 12 月。</p>
+<p>文章以 Ruby（Rack &#x2F; Rails）为例，解释了一个常见的疑问：为什么应用里拿到的请求头都叫 <code>HTTP_USER_AGENT</code>、<code>HTTP_ACCEPT</code> 这样的名字，并且放在一个“环境变量”哈希里？答案要追溯到 CGI。这个机制并不限于 Ruby，Python 的 WSGI、PHP 的 <code>$_SERVER</code> 都是同样的命名方式。</p>
+<span id="more"></span>
+
+<h2 id="正文"><a href="#正文" class="headerlink" title="正文"></a>正文</h2><p>如今几乎所有的 Web 开发都使用框架。无论你用的是 Rails、Sinatra 还是 Lotus，都不需要真正去考虑 Cookie 和其他请求头是如何从 nginx 或 Apache 传到应用服务器、再进入你的应用的，它们自然就到了。</p>
+<p>下面我们更深入地看一看这个过程。因为请求头的故事里，其实包含了不少关于 Web 历史的有趣信息。</p>
+<h3 id="什么是-HTTP-请求头"><a href="#什么是-HTTP-请求头" class="headerlink" title="什么是 HTTP 请求头"></a>什么是 HTTP 请求头</h3><p>浏览器每次发起请求时，都会附带一些被称为 HTTP 头（HTTP headers）的信息，其中包括 Cookie、用户代理（User-Agent）信息、缓存信息等大量有用的内容。</p>
+<p>在浏览器开发者工具中查看一个请求，就能看到发送了哪些请求头。可以看到，请求头并没有什么特别之处，它们只是按特定格式排列的文本：</p>
+<figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">GET</span> <span class="string">/</span> <span class="meta">HTTP/1.1</span></span><br><span class="line"><span class="attribute">Host</span><span class="punctuation">: </span>localhost:9000</span><br><span class="line"><span class="attribute">Connection</span><span class="punctuation">: </span>keep-alive</span><br><span class="line"><span class="attribute">Accept</span><span class="punctuation">: </span>text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8</span><br><span class="line"><span class="attribute">User-Agent</span><span class="punctuation">: </span>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_2) ...</span><br><span class="line"><span class="attribute">Cookie</span><span class="punctuation">: </span>session_id=abc123</span><br></pre></td></tr></table></figure>
+
+<p>（译注：原文此处是一张开发者工具的截图，这里换成了等价的原始请求文本。）</p>
+<h3 id="请求头并不是这样传给应用的"><a href="#请求头并不是这样传给应用的" class="headerlink" title="请求头并不是这样传给应用的"></a>请求头并不是这样传给应用的</h3><p>如果你写过 Rack 应用，应该见过 <code>env</code> 哈希，它包含了应用的环境变量。查看它的内容会发现，除了常规的系统环境变量之外，它还包含了所有的请求头：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config.ru</span></span><br><span class="line">run <span class="built_in">lambda</span> &#123; |<span class="params">env</span>| [<span class="number">200</span>, &#123;<span class="string">&quot;Content-Type&quot;</span> =&gt; <span class="string">&quot;text/plain&quot;</span>&#125;, [env.inspect]] &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 输出：</span></span><br><span class="line"><span class="comment"># &#123; &quot;HTTP_HOST&quot;=&gt;&quot;localhost:9000&quot;, &quot;HTTP_CONNECTION&quot;=&gt;&quot;keep-alive&quot;, &quot;HTTP_PRAGMA&quot;=&gt;&quot;no-cache&quot;, &quot;HTTP_CACHE_CONTROL&quot;=&gt;&quot;no-cache&quot;, &quot;HTTP_ACCEPT&quot;=&gt;&quot;text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8&quot;, &quot;HTTP_UPGRADE_INSECURE_REQUESTS&quot;=&gt;&quot;1&quot;, &quot;HTTP_USER_AGENT&quot;=&gt;&quot;Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/47.0.2526.106 Safari/537.36&quot;, ... &#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>但 nginx 并不是通过环境变量把请求头传给应用的。</p>
+<h3 id="应用服务器"><a href="#应用服务器" class="headerlink" title="应用服务器"></a>应用服务器</h3><p>现在大多数 Ruby Web 应用都运行在 Unicorn 这样的应用服务器中。应用服务器不是由 nginx 启动的，所以 nginx 无法设置它们的环境变量。</p>
+<p>那么请求头是如何从 nginx 传到 Unicorn 的呢？很简单：nginx 把请求转发给应用服务器时，发送的是完整的请求，包括所有请求头。</p>
+<p>为了演示这一点，我写了一个简单的“应用服务器”，它把 nginx 发来的所有内容输出到标准输出：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">require</span> <span class="string">&quot;socket&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建 socket，并把它“保存”到文件系统中</span></span><br><span class="line">server = <span class="title class_">UNIXServer</span>.new(<span class="string">&#x27;/tmp/socktest.sock&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 等待连接（来自 nginx）</span></span><br><span class="line">socket = server.accept</span><br><span class="line"></span><br><span class="line"><span class="comment"># 从 socket 中读取所有内容</span></span><br><span class="line"><span class="keyword">while</span> line = socket.readline</span><br><span class="line">  puts line.inspect</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">socket.close</span><br></pre></td></tr></table></figure>
+
+<p>如果把 nginx 配置为连接这个服务器而不是 Unicorn，你就能准确看到发给应用服务器的是什么：就是一个普通的 HTTP 请求，请求头一应俱全。</p>
+<p>关于如何编写一个简单的上游应用服务器，可以参考作者另一篇介绍 Unix socket 的文章。</p>
+<h3 id="那为什么还要用环境变量"><a href="#那为什么还要用环境变量" class="headerlink" title="那为什么还要用环境变量"></a>那为什么还要用环境变量</h3><p>1993 年，NCSA 发布了一份名为“通用网关接口”（Common Gateway Interface，简称 CGI）的规范。</p>
+<p>这是一种让 Apache 这类服务器执行磁盘上任意程序来生成动态网页的方式。用户请求一个页面时，Apache 会真的启动一个子进程运行某个程序，由它生成结果。因为是 Apache 直接启动这些程序，所以它可以设置程序的环境变量。</p>
+<p>CGI 标准规定，HTTP 请求头以环境变量的形式传入。为了避免与已有的环境变量重名，规范要求在名称前加上 <code>HTTP_</code> 前缀。</p>
+<p>于是就得到了一组这样的环境变量：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">HTTP_ACCEPT=<span class="string">&quot;text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8&quot;</span></span><br><span class="line">HTTP_ACCEPT_CHARSET=<span class="string">&quot;ISO-8859-1,utf-8;q=0.7,*;q=0.7&quot;</span></span><br><span class="line">HTTP_ACCEPT_ENCODING=<span class="string">&quot;gzip, deflate&quot;</span></span><br><span class="line">HTTP_ACCEPT_LANGUAGE=<span class="string">&quot;en-us,en;q=0.5&quot;</span></span><br><span class="line">HTTP_CONNECTION=<span class="string">&quot;keep-alive&quot;</span></span><br><span class="line">HTTP_HOST=<span class="string">&quot;example.com&quot;</span></span><br><span class="line">HTTP_USER_AGENT=<span class="string">&quot;Mozilla/5.0 (Windows NT 6.1; WOW64; rv:5.0) Gecko/20100101 Firefox/5.0&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>如今几乎没有人再用 CGI 做新项目了，但把 HTTP 请求头存成环境变量的做法仍然非常普遍，尽管有时它们只是“假的”环境变量。</p>
+<h3 id="应用服务器如何模拟环境变量"><a href="#应用服务器如何模拟环境变量" class="headerlink" title="应用服务器如何模拟环境变量"></a>应用服务器如何模拟环境变量</h3><p>应用服务器从原始 HTTP 请求中解析出请求头。那么它们是怎么进入环境变量的呢？是应用服务器自己放进去的。</p>
+<p>我在 WEBrick 的源码里找了一下，找到了直接证据：</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">self</span>.each&#123;|<span class="params">key, val</span>|</span><br><span class="line">  <span class="keyword">next</span> <span class="keyword">if</span> /^content-type<span class="variable">$/</span>i =~ key</span><br><span class="line">  <span class="keyword">next</span> <span class="keyword">if</span> /^content-length<span class="variable">$/</span>i =~ key</span><br><span class="line">  name = <span class="string">&quot;HTTP_&quot;</span> + key</span><br><span class="line">  name.gsub!(<span class="regexp">/-/o</span>, <span class="string">&quot;_&quot;</span>)</span><br><span class="line">  name.upcase!</span><br><span class="line">  meta[name] = val</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>最终，这些“假的”环境变量会与其他真正的环境变量合并在一起，传入你的 Rack 应用，再传给 Rails，而 Rails 又会把它们从环境变量哈希中取出来。</p>
+<h2 id="译者补充"><a href="#译者补充" class="headerlink" title="译者补充"></a>译者补充</h2><h3 id="1-请求头的命名转换规则"><a href="#1-请求头的命名转换规则" class="headerlink" title="1. 请求头的命名转换规则"></a>1. 请求头的命名转换规则</h3><p>上面 WEBrick 的代码对应的是 CGI 规范（<a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc3875">RFC 3875</a> 第 4.1.18 节）中的转换规则：</p>
+<ul>
+<li>加上 <code>HTTP_</code> 前缀；</li>
+<li>把 <code>-</code> 替换为 <code>_</code>；</li>
+<li>全部转为大写。</li>
+</ul>
+<p>例如 <code>X-Request-Id</code> 会变成 <code>HTTP_X_REQUEST_ID</code>。</p>
+<p><code>Content-Type</code> 和 <code>Content-Length</code> 是例外：CGI 规范把它们定义为专门的元变量 <code>CONTENT_TYPE</code> 和 <code>CONTENT_LENGTH</code>，不加 <code>HTTP_</code> 前缀，所以代码里跳过了这两个请求头。</p>
+<h3 id="2-这套约定的延续"><a href="#2-这套约定的延续" class="headerlink" title="2. 这套约定的延续"></a>2. 这套约定的延续</h3><p>CGI 之后出现的网关接口都沿用了这套命名约定：</p>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>语言</th>
+<th>请求头的位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CGI</td>
+<td>任意</td>
+<td>真实的进程环境变量</td>
+</tr>
+<tr>
+<td>FastCGI</td>
+<td>任意</td>
+<td>通过 FastCGI 协议传递的参数（<code>FCGI_PARAMS</code>）</td>
+</tr>
+<tr>
+<td>Rack</td>
+<td>Ruby</td>
+<td><code>env</code> 哈希</td>
+</tr>
+<tr>
+<td>WSGI（PEP 3333）</td>
+<td>Python</td>
+<td><code>environ</code> 字典</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td>PHP</td>
+<td><code>$_SERVER</code> 数组</td>
+</tr>
+</tbody></table>
+<p>这也是为什么在 nginx 的 <code>fastcgi_params</code> 文件里能看到 <code>SCRIPT_NAME</code>、<code>QUERY_STRING</code>、<code>REQUEST_METHOD</code> 这些 CGI 变量名。</p>
+<h3 id="3-用-nginx-复现文中的实验"><a href="#3-用-nginx-复现文中的实验" class="headerlink" title="3. 用 nginx 复现文中的实验"></a>3. 用 nginx 复现文中的实验</h3><p>文中没有给出 nginx 配置，下面是一个最小示例：</p>
+<figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">upstream</span> socktest &#123;</span><br><span class="line">    <span class="attribute">server</span> unix:/tmp/socktest.sock;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="section">server</span> &#123;</span><br><span class="line">    <span class="attribute">listen</span> <span class="number">8080</span>;</span><br><span class="line"></span><br><span class="line">    <span class="section">location</span> / &#123;</span><br><span class="line">        <span class="attribute">proxy_pass</span> http://socktest;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>运行时会看到，nginx 转发给上游的请求和浏览器发来的请求并不完全一样：</p>
+<ul>
+<li><code>proxy_http_version</code> 默认是 <code>1.0</code>，所以请求行是 <code>GET / HTTP/1.0</code>；</li>
+<li><code>Host</code> 默认被改写为 <code>$proxy_host</code>（这里是 <code>socktest</code>），<code>Connection</code> 默认被改写为 <code>close</code>；</li>
+<li>如果需要把原始的 Host 和客户端 IP 传给应用，需要显式配置 <code>proxy_set_header Host $host;</code>、<code>proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</code> 等。</li>
+</ul>
+<h3 id="4-命名转换带来的安全问题"><a href="#4-命名转换带来的安全问题" class="headerlink" title="4. 命名转换带来的安全问题"></a>4. 命名转换带来的安全问题</h3><p>把请求头映射成环境变量名，会带来两个需要注意的问题：</p>
+<ul>
+<li><strong>名称冲突</strong>：<code>X-Forwarded-For</code> 和 <code>X_Forwarded_For</code> 转换后都是 <code>HTTP_X_FORWARDED_FOR</code>，客户端可以借此伪造或覆盖代理设置的请求头。因此 nginx 默认会忽略名称中带下划线的请求头（<code>underscores_in_headers off</code>）。</li>
+<li><strong>httpoxy 漏洞</strong>（CVE-2016-5385 等，2016 年披露）：客户端发送 <code>Proxy</code> 请求头，在 CGI 类环境中会变成 <code>HTTP_PROXY</code>，而很多 HTTP 客户端库会把 <code>HTTP_PROXY</code> 环境变量当作出站代理配置，导致应用的出站请求被转发到攻击者的服务器。通用的缓解方式是在 nginx 中清除这个请求头：<code>proxy_set_header Proxy &quot;&quot;;</code> 或 <code>fastcgi_param HTTP_PROXY &quot;&quot;;</code>。</li>
+</ul>
+
+      </div>
+      <div class="post-copyright">转载请标注原地址：<a href="https://xesam.github.io/2017/12/31/computer/2017-12-31-cs-how-http-headers-get-passed-from-nginx/">https://xesam.github.io/2017/12/31/computer/2017-12-31-cs-how-http-headers-get-passed-from-nginx/</a></div>
+      
+        <div class="prev-or-next">
+          <div class="post-foot-next">
+            
+              <a href="/2017/05/08/computer/2017-05-08-http-cache-control-extensions-for-stale/" target="_self">
+                <i class="iconfont icon-chevronleft"></i>
+                <span>上一页</span>
+              </a>
+            
+          </div>
+          <div class="post-attach">
+            <span class="post-pubtime">
+              <i class="iconfont icon-updatetime mr-10" title="更新时间"></i>
+              2026-12-16 14:12:48
+            </span>
+            
+                  <span class="post-categories">
+                    <i class="iconfont icon-bookmark" title="分类"></i>
+                    
+                    <span class="span--category">
+                      <a href="/categories/computer/" title="computer">
+                        <b>#</b> computer
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+                  <span class="post-tags">
+                    <i class="iconfont icon-tags mr-10" title="标签"></i>
+                    
+                    <span class="span--tag mr-8">
+                      <a href="/tags/computer/" title="computer">
+                        #computer
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+          </div>
+          <div class="post-foot-prev">
+            
+              <a href="/2018/01/01/android/2018-01-02-android-edit-1/" target="_self">
+                <span>下一页</span>
+                <i class="iconfont icon-chevronright"></i>
+              </a>
+            
+          </div>
+        </div>
+      
+    </div>
+    
+  <div id="btn-catalog" class="btn-catalog">
+    <i class="iconfont icon-catalog"></i>
+  </div>
+  <div class="post-catalog hidden" id="catalog">
+    <div class="title">目录</div>
+    <div class="catalog-content">
+      
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%91%E8%80%85%E6%B3%A8"><span class="toc-text">译者注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E6%96%87"><span class="toc-text">正文</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%98%AF-HTTP-%E8%AF%B7%E6%B1%82%E5%A4%B4"><span class="toc-text">什么是 HTTP 请求头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%B7%E6%B1%82%E5%A4%B4%E5%B9%B6%E4%B8%8D%E6%98%AF%E8%BF%99%E6%A0%B7%E4%BC%A0%E7%BB%99%E5%BA%94%E7%94%A8%E7%9A%84"><span class="toc-text">请求头并不是这样传给应用的</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">应用服务器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%82%A3%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E8%A6%81%E7%94%A8%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">那为什么还要用环境变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%A6%82%E4%BD%95%E6%A8%A1%E6%8B%9F%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">应用服务器如何模拟环境变量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%91%E8%80%85%E8%A1%A5%E5%85%85"><span class="toc-text">译者补充</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%AF%B7%E6%B1%82%E5%A4%B4%E7%9A%84%E5%91%BD%E5%90%8D%E8%BD%AC%E6%8D%A2%E8%A7%84%E5%88%99"><span class="toc-text">1. 请求头的命名转换规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%99%E5%A5%97%E7%BA%A6%E5%AE%9A%E7%9A%84%E5%BB%B6%E7%BB%AD"><span class="toc-text">2. 这套约定的延续</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E7%94%A8-nginx-%E5%A4%8D%E7%8E%B0%E6%96%87%E4%B8%AD%E7%9A%84%E5%AE%9E%E9%AA%8C"><span class="toc-text">3. 用 nginx 复现文中的实验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%91%BD%E5%90%8D%E8%BD%AC%E6%8D%A2%E5%B8%A6%E6%9D%A5%E7%9A%84%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98"><span class="toc-text">4. 命名转换带来的安全问题</span></a></li></ol></li></ol>
+      
+    </div>
+  </div>
+
+  
+<script src="/js/catalog.js"></script>
+
+
+
+
+    
+      <div class="comments-container">
+        
+
+
+
+
+
+
+
+      </div>
+    
+  </div>
+
+
+        
+<div class="footer">
+  <div class="social">
+    <ul>
+      
+        <li>
+          
+              <a title="github" target="_blank" rel="noopener" href="https://github.com/xesam">
+                <i class="iconfont icon-github"></i>
+              </a>
+              
+        </li>
+        
+        <li>
+          
+            <a title="email" href="mailto:xesam@outlook.com">
+              <i class="iconfont icon-envelope"></i>
+            </a>
+            
+        </li>
+        
+    </ul>
+  </div>
+  
+    
+    <div class="footer-more">
+      
+        <a href="https://xesam.github.io/">Copyright © 2026</a>
+        
+    </div>
+  
+    
+    <div class="footer-more">
+      
+        <a target="_blank" rel="noopener" href="https://hexo.io">Powered by Hexo</a>
+        
+    </div>
+  
+  
+</div>
+
+      </div>
+
+      <div class="tools-bar">
+        <div class="back-to-top tools-bar-item hidden">
+  <a href="javascript: void(0)">
+    <i class="iconfont icon-chevronup"></i>
+  </a>
+</div>
+
+
+<script src="/js/backtotop.js"></script>
+
+
+
+        
+
+
+        
+  <div class="tools-bar-item theme-icon" id="switch-color-scheme">
+    <a href="javascript: void(0)">
+      <i id="theme-icon" class="iconfont icon-moon"></i>
+    </a>
+  </div>
+
+  
+<script src="/js/colorscheme.js"></script>
+
+
+
+
+
+        
+
+      </div>
+    </div>
+  </body>
+</html>

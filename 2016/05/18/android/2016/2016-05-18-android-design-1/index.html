@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN" color-mode="light">
+
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="xesam" />
+  <!-- Open Graph Description 简短摘要-->
+  
+  <!-- 用于搜索引擎的文章摘要 -->
+  
+  
+  
+  <title>
+    
+      Android UI 的设计背景：线程优先级、窗口与渲染（译） 
+      
+      
+      |
+    
+     xesam.github.io
+  </title>
+
+  
+    <link rel="apple-touch-icon" href="/images/favicon.png">
+    <link rel="icon" href="/images/favicon.png">
+  
+
+  <!-- Raleway-Font -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway&display=swap" rel="stylesheet">
+
+  <!-- hexo site css -->
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="//at.alicdn.com/t/font_1886449_67xjft27j1l.css" />
+  <!-- 代码块风格 -->
+  
+
+  <!-- jquery3.3.1 -->
+  
+    <script defer type="text/javascript" src="/plugins/jquery.min.js"></script>
+  
+
+  <!-- fancybox -->
+  
+    <link href="/plugins/jquery.fancybox.min.css" rel="stylesheet">
+    <script defer type="text/javascript" src="/plugins/jquery.fancybox.min.js"></script>
+  
+  
+<script src="/js/fancybox.js"></script>
+
+
+  
+
+  
+
+  <script>
+    var html = document.documentElement
+    const colorMode = localStorage.getItem('color-mode')
+    if (colorMode) {
+      document.documentElement.setAttribute('color-mode', colorMode)
+    }
+  </script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+  <body>
+    <div id="app">
+      <div class="header">
+  <div class="avatar">
+    <!-- <a href="/">
+      
+        <img src="/images/avatar.png" alt="">
+      
+    </a> -->
+    <div class="nickname"><a href="/">Just Do IT</a></div>
+  </div>
+  <div class="navbar">
+    <ul>
+      
+        <li class="nav-item" data-path="/">
+          <a href="/">Home</a>
+        </li>
+      
+        <li class="nav-item" data-path="/archives/">
+          <a href="/archives/">Archives</a>
+        </li>
+      
+        <li class="nav-item" data-path="/categories/">
+          <a href="/categories/">Categories</a>
+        </li>
+      
+        <li class="nav-item" data-path="/tags/">
+          <a href="/tags/">Tags</a>
+        </li>
+      
+    </ul>
+  </div>
+</div>
+
+
+<script src="/js/activeNav.js"></script>
+
+
+
+      <div class="flex-container">
+        <!-- 文章详情页，展示文章具体内容，url形式：https://yoursite/文章标题/ -->
+<!-- 同时为「标签tag」，「朋友friend」，「分类categories」，「关于about」页面的承载页面，具体展示取决于page.type -->
+
+
+  <!-- LaTex Display -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    }
+  </script>
+
+
+
+
+
+  <!-- clipboard -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.10/dist/clipboard.min.js"></script>
+  
+  
+<script src="/js/codeCopy.js"></script>
+
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+  <!-- 文章内容页 url形式：https://yoursite/文章标题/ -->
+  <div class="container post-details" id="post-details">
+    <div class="post-content">
+      <div class="post-title">Android UI 的设计背景：线程优先级、窗口与渲染（译）</div>
+      <div class="post-attach">
+        <span class="post-pubtime">
+          <!-- <i class="iconfont icon-updatetime mr-10" title="更新时间"></i> -->
+          <!-- 2026-12-16 14:00:54 -->
+          <i class="iconfont icon-updatetime mr-10"></i>
+          2016-05-18 08:00:00
+        </span>
+        
+              <span class="post-categories">
+                <i class="iconfont icon-bookmark" title="分类"></i>
+                
+                <span class="span--category">
+                  <a href="/categories/android/" title="android">
+                    <b>#</b> android
+                  </a>
+                </span>
+                
+              </span>
+          
+              <span class="post-tags">
+                <i class="iconfont icon-tags mr-10" title="标签"></i>
+                
+                <span class="span--tag mr-8">
+                  <a href="/tags/android/" title="android">
+                    #android
+                  </a>
+                </span>
+                
+              </span>
+          
+      </div>
+      <div class="markdown-body">
+        <h2 id="译者注"><a href="#译者注" class="headerlink" title="译者注"></a>译者注</h2><p>本文发表于 2011 年 12 月，原载于 <a target="_blank" rel="noopener" href="https://plus.google.com/u/0/105051985738280261832/posts/XAZ4CeVP6DC">Google+</a>（Google+ 已于 2019 年关闭，原链接已失效）。作者 Dianne Hackborn 是 Google Android Framework 团队的工程师，她在文中解释了 Android UI 的一些基础设计决策：后台线程如何调度、为什么 Android 有“窗口”、为什么早期版本没有采用独立的渲染线程。</p>
+<p>文章写于 Android 4.0 时期，其中部分实现细节已经变化（见文末“译者补充”），但这些决策背后的考虑至今仍然有参考价值。</p>
+<span id="more"></span>
+
+<h2 id="正文"><a href="#正文" class="headerlink" title="正文"></a>正文</h2><p>几天前，我写了一篇文章，试图纠正一些反复出现的、关于 Android 图形工作机制的错误说法。那篇文章引发了不少有益的讨论，但遗憾的是，也让一些人提出了新的、往往在技术上并不准确的批评。</p>
+<p>这些新的批评更多集中在 Android 的一些基础设计决策上，认为这些决策是错误的。我想介绍一下 Android UI 为什么这样设计、它实际上如何工作的真实背景，帮助大家更好地理解（以及评判）这些讨论。</p>
+<h3 id="线程优先级与-cgroup"><a href="#线程优先级与-cgroup" class="headerlink" title="线程优先级与 cgroup"></a>线程优先级与 cgroup</h3><p>有一种说法是，Android 没有利用线程优先级来减少后台任务对用户界面的干扰。这完全是错的。Android 实际上使用了多个优先级，你甚至可以在 SDK 中找到它们的定义：<a target="_blank" rel="noopener" href="http://developer.android.com/reference/android/os/Process.html#THREAD_PRIORITY_AUDIO">Process.THREAD_PRIORITY_AUDIO</a>。</p>
+<p>其中最重要的是后台（background）优先级和默认（default）优先级。用户界面线程通常运行在默认优先级，后台线程运行在后台优先级。处于后台的应用进程，其所有线程都会被强制设为后台优先级。</p>
+<p>Android 的后台优先级其实相当有意思。它借助 Linux 的 cgroups 机制，把所有后台线程放进一个特殊的调度组，这个组内的线程加在一起，最多只能使用 10% 的 CPU。也就是说，即使后台有 10 个进程同时试图运行，它们合起来从前台线程那里拿走的时间也不会超过 10%。这足以让后台线程持续推进工作，又不会对前台线程造成用户通常能察觉到的影响。</p>
+<p>（你可能注意到 SDK 中还定义了一个“foreground”优先级。当前的 Android 并没有使用它。最初的实现用过它，但我们发现 Linux 调度器不会仅仅因为优先级高就给线程足够的倾斜，所以在 Android 1.6 中改用了 cgroups。）</p>
+<h3 id="为什么-Android-有“窗口”"><a href="#为什么-Android-有“窗口”" class="headerlink" title="为什么 Android 有“窗口”"></a>为什么 Android 有“窗口”</h3><p>我还看到不少说法认为，Android 的基础设计存在根本缺陷、已经过时，因为它没有像 iOS 那样使用渲染线程。iOS 的工作方式确实有一些优点，但这种观点过于聚焦某一个具体细节，因此没有太大意义，而且忽略了两者在实际表现上的相似之处。</p>
+<p>Android 最初的设计目标与 iOS 有很大不同。Android 的一个关键目标是提供一个开放的应用平台：通过应用沙箱构建一个更安全的环境，而不依赖某个中心机构来核实应用是否如其声称的那样工作。为此，Android 利用 Linux 的进程隔离和用户 ID，防止应用以不受控、不安全的方式访问系统或其他应用。</p>
+<p>这与 iOS 最初的设计约束非常不同——别忘了，iOS 最初根本不允许安装第三方应用。</p>
+<p>实现这种安全性的一个重要部分，是让各个独立的 UI 元素能够以安全的方式共享屏幕。（补充说明：有人向我指出，iOS 实际上也使用了多窗口和多个 GL 上下文。这对我是个教训：没有亲自验证过的东西就不要谈。不过这并不改变 Android 的情况——正如后文会提到的，直到最近我们都没有能支持多个 GL 上下文的硬件和驱动。）</p>
+<p>这就是 Android 有窗口（window）的原因。状态栏和通知面板是由系统拥有并绘制的窗口，它们与应用的窗口相互独立，所以应用无法触碰状态栏中的任何内容，比如无法抓取其中显示的短信文本。同样，软键盘也是一个独立的窗口，属于另一个独立的应用，它与当前应用只能通过一套定义明确、受控的接口交互。（这也是 Android 能够安全地支持第三方输入法的原因。）</p>
+<h3 id="Activity-与窗口动画"><a href="#Activity-与窗口动画" class="headerlink" title="Activity 与窗口动画"></a>Activity 与窗口动画</h3><p>Android 的另一个目标是让应用之间能够紧密协作。比如可以很容易地实现一个分享 API：启动另一个应用的某个部分，并让它融入原应用的操作流程中。为此，Android 应用传统上被拆分成多个部分（称为 Activity），每个部分负责应用 UI 中一个特定的部分。例如，联系人列表是一个 Activity，联系人详情是另一个，编辑联系人是第三个。在联系人 UI 的这几个部分之间切换，就是在这些 Activity 之间切换，而每个 Activity 都有自己独立的窗口。</p>
+<p>这样就能看到一个有趣的现象：在早期 Android UI 中，几乎所有你看到动画的地方，实际上都是窗口在做动画。启动联系人应用，是桌面窗口和联系人列表窗口的动画；点击某个联系人查看详情，是联系人列表窗口和详情窗口的动画；弹出软键盘，是键盘窗口的动画；弹出选择分享目标的对话框，是显示该对话框的窗口的动画。</p>
+<p>你在屏幕上看到的一个窗口，实际上是一个被称为“surface”的东西。它是一块独立的共享内存，窗口把自己的 UI 绘制在里面，再由一个名为“SurfaceFlinger”的独立系统服务（运行在一个单独的线程中，优先级高于普通线程）把它与其他窗口合成到屏幕上。听起来是不是很熟悉？这其实和 iOS 用独立线程合成视图的做法非常相似，只是粒度更粗，但安全性要高得多。（而且 Android 的窗口合成从一开始就是硬件加速的。）</p>
+<h3 id="手指跟随与绘制缓存"><a href="#手指跟随与绘制缓存" class="headerlink" title="手指跟随与绘制缓存"></a>手指跟随与绘制缓存</h3><p>UI 中另一类主要的交互是跟随手指——滚动和快速滑动列表、在图库中左右滑动等。这些交互需要更新窗口内部的内容，因此每次移动都要重新渲染这个窗口。然而，把这部分渲染放到主线程之外，大概并不能带来多少好处。这些并不是“把这部分 UI 从 X 移到 Y，完成后通知我一声”这类简单动画——每一次移动都基于屏幕上手指的触摸事件，而这些事件需要应用在主线程中处理。</p>
+<p>尽管如此，避免重绘 UI 中正在移动部分的全部内容，确实有助于提升性能。这也是 Android 在 1.0 之前就已采用的技术：像 ListView 这样需要滚动内容的 UI 元素，可以调用 <a target="_blank" rel="noopener" href="http://developer.android.com/reference/android/view/View.html#setDrawingCacheEnabled(boolean)">View#setDrawingCacheEnabled(boolean)</a> 把内容渲染进一个缓存，这样在移动时只需要绘制这张位图。</p>
+<p>在 Android 上，View 传统上只在临时状态下启用绘制缓存，比如滚动或跟随手指的时候。这是因为绘制缓存会带来相当多的额外开销：一是位图占用的额外内存（如果有多个可视层，总量很容易达到实际帧缓冲区的好几倍）；二是当带缓存的 View 内部内容需要重绘时，代价会更高，因为多了一步把缓存位图画回窗口的操作。</p>
+<p>所以，综合这些因素，在 Android 1.0 中，把每个 View 绘制成一张纹理、再在另一个线程中把这些纹理合成到窗口里，收益并不大，代价却很高。代价也体现在工程时间上——我们的时间更值得花在其他事情上，比如基于布局的视图层级（便于适配不同的屏幕尺寸），以及用于通知和桌面小部件的“RemoteViews”。随着平台的发展，这些工作带来了显著的收益。</p>
+<h3 id="为什么窗口内绘制直到最近才有硬件加速"><a href="#为什么窗口内绘制直到最近才有硬件加速" class="headerlink" title="为什么窗口内绘制直到最近才有硬件加速"></a>为什么窗口内绘制直到最近才有硬件加速</h3><p>事实上，直到最近，在窗口内部实现硬件加速绘制都是不可行的。因为 Android 的设计围绕“屏幕上同时存在多个窗口”展开，要让每个窗口内部的绘制都使用硬件加速，就要求 GPU 和驱动支持在不同进程中同时存在多个活动的 GL 上下文。当时的硬件并不支持这一点，更不用说这还需要当时根本没有的额外内存。即使在今天，我们也还处在这件事的早期阶段——大多数移动 GPU 切换 GL 上下文的开销仍然相当大。</p>
+<h3 id="结语"><a href="#结语" class="headerlink" title="结语"></a>结语</h3><p>希望这些内容能帮助大家更好地理解 Android 是如何工作的。再次说明我上一篇文章中的观点：我写这些不是为了替人们不喜欢的 Android 特性找借口，我只是厌倦了看到有人对 Android 的工作原理做出严重错误的解释，更糟糕的是还以权威自居。</p>
+<p>当然，今天的 Android 仍有许多可以改进的地方，就像 1.0 以来已经改进了很多一样。随着其他更紧迫的问题得到解决，以及硬件能力的提升和变化，我们会继续推动这个平台向前发展，让它变得更好。</p>
+<p>最后再说一点。我看到 Brent Royal-Gordon 的一条有意思的评论，讲的是开发者在 iOS 上为了让列表滚动达到 60fps 有时需要做的事：</p>
+<blockquote>
+<p>要达到 60fps 就比较难了——你可能需要简化 cell 的视图层级，或者延迟添加部分内容，或者去掉那些需要调用更昂贵的文本渲染 API 的文本格式，甚至把子视图从 cell 里全部移除，所有内容都手工绘制。</p>
+</blockquote>
+<p>我不是 iOS 专家，所以姑且认为这是事实。这些建议和我们给 Android 应用开发者的建议完全一样。从这段话来看，在让列表以 60fps 滚动这件事上，我看不出 Android 存在什么比 iOS 更多的内在缺陷。</p>
+<h2 id="译者补充"><a href="#译者补充" class="headerlink" title="译者补充"></a>译者补充</h2><p>原文写于 Android 4.0 发布不久，此后的版本中有几处实现发生了变化：</p>
+<ul>
+<li><strong>应用内硬件加速</strong>：Android 3.0 开始支持应用窗口内的硬件加速绘制，Android 4.0 起对目标 API 14 及以上的应用默认开启。</li>
+<li><strong>渲染线程</strong>：Android 4.1 的 Project Butter 引入了 VSync 同步、三重缓冲和 <code>Choreographer</code>；Android 5.0 引入了 RenderThread，把 GPU 绘制命令的执行从主线程移到了独立的渲染线程。UI 事件处理和 View 的测量、布局、记录绘制命令仍然在主线程完成，这与原文“手指跟随的事件必须在主线程处理”的论述一致。</li>
+<li><strong>绘制缓存</strong>：<code>View#setDrawingCacheEnabled</code> 在 API 28 中被标记为废弃，硬件加速下应使用 <code>View#setLayerType</code> 设置硬件层。</li>
+<li><strong>后台调度</strong>：后续版本对后台进程的 CPU 调度策略做了多次调整，“后台线程合计不超过 10% CPU”只代表当时的实现，不应视为固定规则。</li>
+<li><strong>列表控件</strong>：ListView 已基本被 RecyclerView 取代。</li>
+</ul>
+
+      </div>
+      <div class="post-copyright">转载请标注原地址：<a href="https://xesam.github.io/2016/05/18/android/2016/2016-05-18-android-design-1/">https://xesam.github.io/2016/05/18/android/2016/2016-05-18-android-design-1/</a></div>
+      
+        <div class="prev-or-next">
+          <div class="post-foot-next">
+            
+              <a href="/2016/05/10/android/2016/2016-05-10-Android-MockWebServer/" target="_self">
+                <i class="iconfont icon-chevronleft"></i>
+                <span>上一页</span>
+              </a>
+            
+          </div>
+          <div class="post-attach">
+            <span class="post-pubtime">
+              <i class="iconfont icon-updatetime mr-10" title="更新时间"></i>
+              2026-12-16 14:00:54
+            </span>
+            
+                  <span class="post-categories">
+                    <i class="iconfont icon-bookmark" title="分类"></i>
+                    
+                    <span class="span--category">
+                      <a href="/categories/android/" title="android">
+                        <b>#</b> android
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+                  <span class="post-tags">
+                    <i class="iconfont icon-tags mr-10" title="标签"></i>
+                    
+                    <span class="span--tag mr-8">
+                      <a href="/tags/android/" title="android">
+                        #android
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+          </div>
+          <div class="post-foot-prev">
+            
+              <a href="/2016/05/20/android/2016/2016-05-20-Android-lifecycle/" target="_self">
+                <span>下一页</span>
+                <i class="iconfont icon-chevronright"></i>
+              </a>
+            
+          </div>
+        </div>
+      
+    </div>
+    
+  <div id="btn-catalog" class="btn-catalog">
+    <i class="iconfont icon-catalog"></i>
+  </div>
+  <div class="post-catalog hidden" id="catalog">
+    <div class="title">目录</div>
+    <div class="catalog-content">
+      
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%91%E8%80%85%E6%B3%A8"><span class="toc-text">译者注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E6%96%87"><span class="toc-text">正文</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E4%BC%98%E5%85%88%E7%BA%A7%E4%B8%8E-cgroup"><span class="toc-text">线程优先级与 cgroup</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88-Android-%E6%9C%89%E2%80%9C%E7%AA%97%E5%8F%A3%E2%80%9D"><span class="toc-text">为什么 Android 有“窗口”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Activity-%E4%B8%8E%E7%AA%97%E5%8F%A3%E5%8A%A8%E7%94%BB"><span class="toc-text">Activity 与窗口动画</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%8B%E6%8C%87%E8%B7%9F%E9%9A%8F%E4%B8%8E%E7%BB%98%E5%88%B6%E7%BC%93%E5%AD%98"><span class="toc-text">手指跟随与绘制缓存</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%AA%97%E5%8F%A3%E5%86%85%E7%BB%98%E5%88%B6%E7%9B%B4%E5%88%B0%E6%9C%80%E8%BF%91%E6%89%8D%E6%9C%89%E7%A1%AC%E4%BB%B6%E5%8A%A0%E9%80%9F"><span class="toc-text">为什么窗口内绘制直到最近才有硬件加速</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E8%AF%AD"><span class="toc-text">结语</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%91%E8%80%85%E8%A1%A5%E5%85%85"><span class="toc-text">译者补充</span></a></li></ol>
+      
+    </div>
+  </div>
+
+  
+<script src="/js/catalog.js"></script>
+
+
+
+
+    
+      <div class="comments-container">
+        
+
+
+
+
+
+
+
+      </div>
+    
+  </div>
+
+
+        
+<div class="footer">
+  <div class="social">
+    <ul>
+      
+        <li>
+          
+              <a title="github" target="_blank" rel="noopener" href="https://github.com/xesam">
+                <i class="iconfont icon-github"></i>
+              </a>
+              
+        </li>
+        
+        <li>
+          
+            <a title="email" href="mailto:xesam@outlook.com">
+              <i class="iconfont icon-envelope"></i>
+            </a>
+            
+        </li>
+        
+    </ul>
+  </div>
+  
+    
+    <div class="footer-more">
+      
+        <a href="https://xesam.github.io/">Copyright © 2026</a>
+        
+    </div>
+  
+    
+    <div class="footer-more">
+      
+        <a target="_blank" rel="noopener" href="https://hexo.io">Powered by Hexo</a>
+        
+    </div>
+  
+  
+</div>
+
+      </div>
+
+      <div class="tools-bar">
+        <div class="back-to-top tools-bar-item hidden">
+  <a href="javascript: void(0)">
+    <i class="iconfont icon-chevronup"></i>
+  </a>
+</div>
+
+
+<script src="/js/backtotop.js"></script>
+
+
+
+        
+
+
+        
+  <div class="tools-bar-item theme-icon" id="switch-color-scheme">
+    <a href="javascript: void(0)">
+      <i id="theme-icon" class="iconfont icon-moon"></i>
+    </a>
+  </div>
+
+  
+<script src="/js/colorscheme.js"></script>
+
+
+
+
+
+        
+
+      </div>
+    </div>
+  </body>
+</html>

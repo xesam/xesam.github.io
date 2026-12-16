@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN" color-mode="light">
+
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="xesam" />
+  <!-- Open Graph Description 简短摘要-->
+  
+  <!-- 用于搜索引擎的文章摘要 -->
+  
+  
+    <meta name="robots" content="noindex" />
+  
+  
+  <title>
+    
+     xesam.github.io
+  </title>
+
+  
+    <link rel="apple-touch-icon" href="/images/favicon.png">
+    <link rel="icon" href="/images/favicon.png">
+  
+
+  <!-- Raleway-Font -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway&display=swap" rel="stylesheet">
+
+  <!-- hexo site css -->
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="//at.alicdn.com/t/font_1886449_67xjft27j1l.css" />
+  <!-- 代码块风格 -->
+  
+
+  <!-- jquery3.3.1 -->
+  
+    <script defer type="text/javascript" src="/plugins/jquery.min.js"></script>
+  
+
+  <!-- fancybox -->
+  
+    <link href="/plugins/jquery.fancybox.min.css" rel="stylesheet">
+    <script defer type="text/javascript" src="/plugins/jquery.fancybox.min.js"></script>
+  
+  
+<script src="/js/fancybox.js"></script>
+
+
+  
+
+  
+
+  <script>
+    var html = document.documentElement
+    const colorMode = localStorage.getItem('color-mode')
+    if (colorMode) {
+      document.documentElement.setAttribute('color-mode', colorMode)
+    }
+  </script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+  <body>
+    <div id="app">
+      <div class="header">
+  <div class="avatar">
+    <!-- <a href="/">
+      
+        <img src="/images/avatar.png" alt="">
+      
+    </a> -->
+    <div class="nickname"><a href="/">Just Do IT</a></div>
+  </div>
+  <div class="navbar">
+    <ul>
+      
+        <li class="nav-item" data-path="/">
+          <a href="/">Home</a>
+        </li>
+      
+        <li class="nav-item" data-path="/archives/">
+          <a href="/archives/">Archives</a>
+        </li>
+      
+        <li class="nav-item" data-path="/categories/">
+          <a href="/categories/">Categories</a>
+        </li>
+      
+        <li class="nav-item" data-path="/tags/">
+          <a href="/tags/">Tags</a>
+        </li>
+      
+    </ul>
+  </div>
+</div>
+
+
+<script src="/js/activeNav.js"></script>
+
+
+
+      <div class="flex-container">
+        <div class="container index">
+  <div class="post-list">
+    <!-- 遍历渲染文章 -->
+    
+    <div class="post-item" title="Cupboard非官方翻译">
+      <div class="time-m-d">2017-02-07</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2017/02/07/android/2017/2017-02-07-Android-Cupboard/">
+             
+            <span>Cupboard非官方翻译</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2017/02/07/android/2017/2017-02-07-Android-Cupboard/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="chrome缓存设置">
+      <div class="time-m-d">2016-12-18</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/12/18/computer/2016-12-18-http-chrome-cache/">
+             
+            <span>chrome缓存设置</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          <p>使用浏览器调试 http 缓存头的时候，有一些需要注意的地方。一个显著的问题是刷新（F5）或者地址栏输入网址方式（Enter）访问页面，所有请求都会自动设置 Cache-Control:max-age&#x3D;0。<br>如果是强制刷新（SHIFT + F5）的方式，所有请求都会自动设置 Cache-Control:no-cache。</p>
+<p>另外，控制台（Network）也有一个 “disable cache” 的选项，需要注意。 </p>
+<p>启用 stale-while-revalidate 扩展，这个需要通过 chrome:&#x2F;&#x2F;flags 设置，将 stale-while-revalidate 设置为 enable。</p>
+<p>如果需要在浏览器里面去掉这个强制设定的“Cache-Control:max-age&#x3D;0”，可以使用 ajax 来发起请求，或者使用页面内链接的方式访问。<br>比如直接设置 a 标签的 href，这个时候浏览器就不会设定 max-age&#x3D;0 了。</p>
+          <div class="post-item__excerpt-more">
+            <a href="/2016/12/18/computer/2016-12-18-http-chrome-cache/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="BIOS与`0x7C00`">
+      <div class="time-m-d">2016-12-17</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/12/17/computer/2016-12-17-computer-BIOS-0x7C00/">
+             
+            <span>BIOS与`0x7C00`</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          <p>你知道 <code>0x7C00</code>，这个在 x86 汇编中的一个神秘数字吗？<br><code>0x7C00</code> 是一个内存地址，<code>BIOS</code> 就是将 <code>MBR</code> (Master Boot Record, hdd&#x2F;fdd 的第一个 sector) 读入 <code>0x7C00</code> 这个地址，然后进行后续引导的。</p>
+<p>操作系统或是 <code>bootloader</code> 的开发者必须假设他们的汇编代码被加载并从 <code>0x7C00</code> 处开始执行。<br>不过，为什么在 <code>x86</code> 中 <code>BIOS</code> 要将 <code>MBR</code> 加载到 <code>0x7C00</code> 呢？</p>
+          <div class="post-item__excerpt-more">
+            <a href="/2016/12/17/computer/2016-12-17-computer-BIOS-0x7C00/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="传值调用与传引用调用">
+      <div class="time-m-d">2016-10-21</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/10/21/computer/2016-10-21-computer-ref-value/">
+             
+            <span>传值调用与传引用调用</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          <p>这个问题的关键是明确“传值调用（Call by value）”与“传引用调用（Call by reference）”的定义。</p>
+<p>简单来说：</p>
+<pre><code>“传值调用”是将值（values）作为函数参数传入；
+“传引用调用”是将变量（variables）本身作为函数参数传入；
+</code></pre>
+<p>一个隐喻：</p>
+<pre><code>“传值调用”是我在纸片上写下一些内容并把纸片交给你， 内容可以是一个URL，也可能是一份完整的《战争与和平》副本。
+不管是什么，现在都在我给你的那张纸上，所以它实际上是你的纸。你可以在那张纸上随便涂鸦，也可以通过那张纸找到别的什么东西。
+
+“传引用调用”是当我在我的笔记本上写了一些内容然后把笔记本递给你。
+你可以在我的笔记本上涂鸦（也许我想要你这么做，也许我没料到你会这么做），然后我保留我的笔记本，你的任何涂鸦也一并保留在笔记本里。
+此外，如果你或我写的是有关如何找到其他内容的信息，无论你或我可以去那里，更改这些信息。
+</code></pre>
+          <div class="post-item__excerpt-more">
+            <a href="/2016/10/21/computer/2016-10-21-computer-ref-value/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android Splash实践">
+      <div class="time-m-d">2016-09-30</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/09/30/android/2016/2016-09-30-Android-Splash/">
+             
+            <span>Android Splash实践</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/09/30/android/2016/2016-09-30-Android-Splash/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android MVP专题">
+      <div class="time-m-d">2016-08-09</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/08/09/android/2016/2016-08-09-Android-MVP/">
+             
+            <span>Android MVP专题</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/08/09/android/2016/2016-08-09-Android-MVP/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android 多语言切换">
+      <div class="time-m-d">2016-08-04</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/08/04/android/2016/2016-08-04-Android-multi-lang/">
+             
+            <span>Android 多语言切换</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/08/04/android/2016/2016-08-04-Android-multi-lang/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android 编写可维护的Android代码">
+      <div class="time-m-d">2016-08-02</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/08/02/android/2016/2016-08-02-Android-code-stye/">
+             
+            <span>Android 编写可维护的Android代码</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/08/02/android/2016/2016-08-02-Android-code-stye/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android 第三方推送SDK集成简述">
+      <div class="time-m-d">2016-07-09</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/07/09/android/2016/2016-07-09-Android-push-sdk/">
+             
+            <span>Android 第三方推送SDK集成简述</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/07/09/android/2016/2016-07-09-Android-push-sdk/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android 为什么不要SoftReference了">
+      <div class="time-m-d">2016-07-07</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/07/07/android/2016/2016-07-07-Android-why-not-SoftReference/">
+             
+            <span>Android 为什么不要SoftReference了</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/07/07/android/2016/2016-07-07-Android-why-not-SoftReference/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  <nav class="post-navigation">
+    
+    <a href="/page/7/"
+      ><i class="iconfont icon-angleleft"></i
+    ></a>
+    
+    <span class="page-num">8 / 21</span>
+    
+    <a href="/page/9/"
+      ><i class="iconfont icon-angleright"></i
+    ></a>
+    
+  </nav>
+</div>
+
+        
+<div class="footer">
+  <div class="social">
+    <ul>
+      
+        <li>
+          
+              <a title="github" target="_blank" rel="noopener" href="https://github.com/xesam">
+                <i class="iconfont icon-github"></i>
+              </a>
+              
+        </li>
+        
+        <li>
+          
+            <a title="email" href="mailto:xesam@outlook.com">
+              <i class="iconfont icon-envelope"></i>
+            </a>
+            
+        </li>
+        
+    </ul>
+  </div>
+  
+    
+    <div class="footer-more">
+      
+        <a href="https://xesam.github.io/">Copyright © 2026</a>
+        
+    </div>
+  
+    
+    <div class="footer-more">
+      
+        <a target="_blank" rel="noopener" href="https://hexo.io">Powered by Hexo</a>
+        
+    </div>
+  
+  
+</div>
+
+      </div>
+
+      <div class="tools-bar">
+        <div class="back-to-top tools-bar-item hidden">
+  <a href="javascript: void(0)">
+    <i class="iconfont icon-chevronup"></i>
+  </a>
+</div>
+
+
+<script src="/js/backtotop.js"></script>
+
+
+
+        
+
+
+        
+  <div class="tools-bar-item theme-icon" id="switch-color-scheme">
+    <a href="javascript: void(0)">
+      <i id="theme-icon" class="iconfont icon-moon"></i>
+    </a>
+  </div>
+
+  
+<script src="/js/colorscheme.js"></script>
+
+
+
+
+
+        
+
+      </div>
+    </div>
+  </body>
+</html>

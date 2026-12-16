@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN" color-mode="light">
+
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="xesam" />
+  <!-- Open Graph Description 简短摘要-->
+  
+  <!-- 用于搜索引擎的文章摘要 -->
+  
+  
+    <meta name="robots" content="noindex" />
+  
+  
+  <title>
+    
+     xesam.github.io
+  </title>
+
+  
+    <link rel="apple-touch-icon" href="/images/favicon.png">
+    <link rel="icon" href="/images/favicon.png">
+  
+
+  <!-- Raleway-Font -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway&display=swap" rel="stylesheet">
+
+  <!-- hexo site css -->
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="//at.alicdn.com/t/font_1886449_67xjft27j1l.css" />
+  <!-- 代码块风格 -->
+  
+
+  <!-- jquery3.3.1 -->
+  
+    <script defer type="text/javascript" src="/plugins/jquery.min.js"></script>
+  
+
+  <!-- fancybox -->
+  
+    <link href="/plugins/jquery.fancybox.min.css" rel="stylesheet">
+    <script defer type="text/javascript" src="/plugins/jquery.fancybox.min.js"></script>
+  
+  
+<script src="/js/fancybox.js"></script>
+
+
+  
+
+  
+
+  <script>
+    var html = document.documentElement
+    const colorMode = localStorage.getItem('color-mode')
+    if (colorMode) {
+      document.documentElement.setAttribute('color-mode', colorMode)
+    }
+  </script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+  <body>
+    <div id="app">
+      <div class="header">
+  <div class="avatar">
+    <!-- <a href="/">
+      
+        <img src="/images/avatar.png" alt="">
+      
+    </a> -->
+    <div class="nickname"><a href="/">Just Do IT</a></div>
+  </div>
+  <div class="navbar">
+    <ul>
+      
+        <li class="nav-item" data-path="/">
+          <a href="/">Home</a>
+        </li>
+      
+        <li class="nav-item" data-path="/archives/">
+          <a href="/archives/">Archives</a>
+        </li>
+      
+        <li class="nav-item" data-path="/categories/">
+          <a href="/categories/">Categories</a>
+        </li>
+      
+        <li class="nav-item" data-path="/tags/">
+          <a href="/tags/">Tags</a>
+        </li>
+      
+    </ul>
+  </div>
+</div>
+
+
+<script src="/js/activeNav.js"></script>
+
+
+
+      <div class="flex-container">
+        <div class="container index">
+  <div class="post-list">
+    <!-- 遍历渲染文章 -->
+    
+    <div class="post-item" title="Python包管理小结">
+      <div class="time-m-d">2016-03-04</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/03/04/computer/2016-03-04-python-package/">
+             
+            <span>Python包管理小结</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/03/04/computer/2016-03-04-python-package/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="打印线程状态">
+      <div class="time-m-d">2016-03-03</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/03/03/java/2016-03-03-Java-thread-state/">
+             
+            <span>打印线程状态</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          <p>其实这是一个面试题。</p>
+<h2 id="线程状态"><a href="#线程状态" class="headerlink" title="线程状态"></a>线程状态</h2><p>按照 Thread.State 的定义，一个线程可能处在以下六种状态之一 ：</p>
+<ol>
+<li><p>NEW</p>
+<p> 线程对象被创建,但是还未开始。即还没有调用过 Thread.start</p>
+</li>
+<li><p>RUNNABLE</p>
+<p> 线程正在运行，或者等待分配运行资源</p>
+</li>
+<li><p>BLOCKED</p>
+<p> 等待进入同步块(monitor lock),注意与Lock对象的区别。<br> 或者在调用 Object.wait 之后再次进入同步的块&#x2F;方法（意思就是再次进入的这个时候依旧没有获取到锁）。</p>
+</li>
+<li><p>WAITING</p>
+<p> 等待其他线程的操作,触发进入此状态是操作:</p>
+<pre><code> Object.wait with no timeout
+ Thread.join with no timeout
+ LockSupport.park //比如condition.await()
+</code></pre>
+</li>
+<li><p>TIMED_WAITING</p>
+<p> 等待一定的时间</p>
+<pre><code> Thread.sleep
+ Object.wait with timeout
+ Thread.join with timeout
+ LockSupport.parkNanos
+ LockSupport.parkUntil
+</code></pre>
+</li>
+<li><p>TERMINATED</p>
+<p> 线程已经执行完成</p>
+</li>
+</ol>
+          <div class="post-item__excerpt-more">
+            <a href="/2016/03/03/java/2016-03-03-Java-thread-state/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="linux 汇编错误记录">
+      <div class="time-m-d">2016-03-01</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/03/01/computer/2016-03-01-Linux-assemble-error/">
+             
+            <span>linux 汇编错误记录</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/03/01/computer/2016-03-01-Linux-assemble-error/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="Android Android签名相关">
+      <div class="time-m-d">2016-02-29</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/02/29/android/2016/2016-02-29-Android-signature/">
+             
+            <span>Android Android签名相关</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/02/29/android/2016/2016-02-29-Android-signature/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="远程调用">
+      <div class="time-m-d">2016-02-24</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/02/24/talk/2016-02-24-talk-rpc/">
+             
+            <span>远程调用</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          <p>首先，定义一下本文中的几个概念：</p>
+<pre><code>远程调用：跨进程的方法调用
+客户进程：发起方法调用的进程
+服务进程：实际实现方法的进程
+</code></pre>
+<p>如果需要设计一个“远程调用”的机制，我们需要考虑以下几个问题：</p>
+<ol>
+<li>客户进程如何发起方法调用</li>
+<li>服务进程如何知道要调用的方法名，如何接收方法参数</li>
+<li>客户进程与服务进程如何通信</li>
+</ol>
+<p>基础模式如下：</p>
+<p><img src="/image/sf_remote_1.png" alt="1"></p>
+          <div class="post-item__excerpt-more">
+            <a href="/2016/02/24/talk/2016-02-24-talk-rpc/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="AndroidStduio错误记录">
+      <div class="time-m-d">2016-02-23</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/02/23/android/2016/2016-02-23-Android-AndroidStduio-error/">
+             
+            <span>AndroidStduio错误记录</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/02/23/android/2016/2016-02-23-Android-AndroidStduio-error/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="App错误记录">
+      <div class="time-m-d">2016-02-22</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/02/22/android/2016/2016-02-22-Android-App-error/">
+             
+            <span>App错误记录</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/02/22/android/2016/2016-02-22-Android-App-error/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="promise核心概念（一）">
+      <div class="time-m-d">2016-02-16</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/02/16/javascript/2016-02-16-ECMAScript-promise-1/">
+             
+            <span>promise核心概念（一）</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/02/16/javascript/2016-02-16-ECMAScript-promise-1/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="C++与Java简单对比">
+      <div class="time-m-d">2016-01-02</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/01/02/computer/2016-01-02-computer-C++_Java/">
+             
+            <span>C++与Java简单对比</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/01/02/computer/2016-01-02-computer-C++_Java/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="post-item" title="【Linux】各种配置记录">
+      <div class="time-m-d">2016-01-01</div>
+      <div class="post-item__main">
+        <div class="title">
+          <a href="/2016/01/01/computer/2016-01-01-Linux-config/">
+             
+            <span>【Linux】各种配置记录</span>
+             
+          </a>
+        </div>
+        <div class="post-item__excerpt markdown-body">
+          
+          <div class="post-item__excerpt-more">
+            <a href="/2016/01/01/computer/2016-01-01-Linux-config/">更多 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  <nav class="post-navigation">
+    
+    <a href="/page/11/"
+      ><i class="iconfont icon-angleleft"></i
+    ></a>
+    
+    <span class="page-num">12 / 21</span>
+    
+    <a href="/page/13/"
+      ><i class="iconfont icon-angleright"></i
+    ></a>
+    
+  </nav>
+</div>
+
+        
+<div class="footer">
+  <div class="social">
+    <ul>
+      
+        <li>
+          
+              <a title="github" target="_blank" rel="noopener" href="https://github.com/xesam">
+                <i class="iconfont icon-github"></i>
+              </a>
+              
+        </li>
+        
+        <li>
+          
+            <a title="email" href="mailto:xesam@outlook.com">
+              <i class="iconfont icon-envelope"></i>
+            </a>
+            
+        </li>
+        
+    </ul>
+  </div>
+  
+    
+    <div class="footer-more">
+      
+        <a href="https://xesam.github.io/">Copyright © 2026</a>
+        
+    </div>
+  
+    
+    <div class="footer-more">
+      
+        <a target="_blank" rel="noopener" href="https://hexo.io">Powered by Hexo</a>
+        
+    </div>
+  
+  
+</div>
+
+      </div>
+
+      <div class="tools-bar">
+        <div class="back-to-top tools-bar-item hidden">
+  <a href="javascript: void(0)">
+    <i class="iconfont icon-chevronup"></i>
+  </a>
+</div>
+
+
+<script src="/js/backtotop.js"></script>
+
+
+
+        
+
+
+        
+  <div class="tools-bar-item theme-icon" id="switch-color-scheme">
+    <a href="javascript: void(0)">
+      <i id="theme-icon" class="iconfont icon-moon"></i>
+    </a>
+  </div>
+
+  
+<script src="/js/colorscheme.js"></script>
+
+
+
+
+
+        
+
+      </div>
+    </div>
+  </body>
+</html>

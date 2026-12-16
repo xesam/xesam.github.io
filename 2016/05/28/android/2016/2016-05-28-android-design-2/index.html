@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN" color-mode="light">
+
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="xesam" />
+  <!-- Open Graph Description 简短摘要-->
+  
+  <!-- 用于搜索引擎的文章摘要 -->
+  
+  
+  
+  <title>
+    
+      Android 四大组件的设计意图（译） 
+      
+      
+      |
+    
+     xesam.github.io
+  </title>
+
+  
+    <link rel="apple-touch-icon" href="/images/favicon.png">
+    <link rel="icon" href="/images/favicon.png">
+  
+
+  <!-- Raleway-Font -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway&display=swap" rel="stylesheet">
+
+  <!-- hexo site css -->
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="//at.alicdn.com/t/font_1886449_67xjft27j1l.css" />
+  <!-- 代码块风格 -->
+  
+
+  <!-- jquery3.3.1 -->
+  
+    <script defer type="text/javascript" src="/plugins/jquery.min.js"></script>
+  
+
+  <!-- fancybox -->
+  
+    <link href="/plugins/jquery.fancybox.min.css" rel="stylesheet">
+    <script defer type="text/javascript" src="/plugins/jquery.fancybox.min.js"></script>
+  
+  
+<script src="/js/fancybox.js"></script>
+
+
+  
+
+  
+
+  <script>
+    var html = document.documentElement
+    const colorMode = localStorage.getItem('color-mode')
+    if (colorMode) {
+      document.documentElement.setAttribute('color-mode', colorMode)
+    }
+  </script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+  <body>
+    <div id="app">
+      <div class="header">
+  <div class="avatar">
+    <!-- <a href="/">
+      
+        <img src="/images/avatar.png" alt="">
+      
+    </a> -->
+    <div class="nickname"><a href="/">Just Do IT</a></div>
+  </div>
+  <div class="navbar">
+    <ul>
+      
+        <li class="nav-item" data-path="/">
+          <a href="/">Home</a>
+        </li>
+      
+        <li class="nav-item" data-path="/archives/">
+          <a href="/archives/">Archives</a>
+        </li>
+      
+        <li class="nav-item" data-path="/categories/">
+          <a href="/categories/">Categories</a>
+        </li>
+      
+        <li class="nav-item" data-path="/tags/">
+          <a href="/tags/">Tags</a>
+        </li>
+      
+    </ul>
+  </div>
+</div>
+
+
+<script src="/js/activeNav.js"></script>
+
+
+
+      <div class="flex-container">
+        <!-- 文章详情页，展示文章具体内容，url形式：https://yoursite/文章标题/ -->
+<!-- 同时为「标签tag」，「朋友friend」，「分类categories」，「关于about」页面的承载页面，具体展示取决于page.type -->
+
+
+  <!-- LaTex Display -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    }
+  </script>
+
+
+
+
+
+  <!-- clipboard -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.10/dist/clipboard.min.js"></script>
+  
+  
+<script src="/js/codeCopy.js"></script>
+
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+  <!-- 文章内容页 url形式：https://yoursite/文章标题/ -->
+  <div class="container post-details" id="post-details">
+    <div class="post-content">
+      <div class="post-title">Android 四大组件的设计意图（译）</div>
+      <div class="post-attach">
+        <span class="post-pubtime">
+          <!-- <i class="iconfont icon-updatetime mr-10" title="更新时间"></i> -->
+          <!-- 2026-12-16 14:01:35 -->
+          <i class="iconfont icon-updatetime mr-10"></i>
+          2016-05-28 08:00:00
+        </span>
+        
+              <span class="post-categories">
+                <i class="iconfont icon-bookmark" title="分类"></i>
+                
+                <span class="span--category">
+                  <a href="/categories/android/" title="android">
+                    <b>#</b> android
+                  </a>
+                </span>
+                
+              </span>
+          
+              <span class="post-tags">
+                <i class="iconfont icon-tags mr-10" title="标签"></i>
+                
+                <span class="span--tag mr-8">
+                  <a href="/tags/android/" title="android">
+                    #android
+                  </a>
+                </span>
+                
+              </span>
+          
+      </div>
+      <div class="markdown-body">
+        <h2 id="译者注"><a href="#译者注" class="headerlink" title="译者注"></a>译者注</h2><p>本文作者是 Google Android Framework 团队的工程师 Dianne Hackborn，原文于 2016 年初发表在她的 <a target="_blank" rel="noopener" href="https://plus.google.com/u/0/105051985738280261832">Google+</a> 上（Google+ 已于 2019 年关闭，英文全文可参考 <a target="_blank" rel="noopener" href="https://www.dangchien.com/2017/05/01/android-app-design/">这份存档</a>）。</p>
+<p>文章回答了一个常见问题：Android 平台团队推荐什么样的应用架构？作者的回答是：Activity、BroadcastReceiver、Service、ContentProvider 这四大组件描述的是“应用如何与系统交互”，而不是“应用内部应该如何组织”。理解这一点，能帮助我们避免很多组件的误用。</p>
+<span id="more"></span>
+
+<h2 id="正文"><a href="#正文" class="headerlink" title="正文"></a>正文</h2><p>“我应该如何设计我的 Android 应用？应该使用哪种 MVC 模式？事件总线该用什么？数据该怎么存储？如何高效地与其他应用通信？”</p>
+<p>我们经常看到开发者向 Android 平台工程师提问，想知道我们在应用中使用什么样的设计模式和架构。但答案可能出人意料：我们通常没有明确的倾向，甚至根本没有观点。</p>
+<p>应该用 MVC？MVP？还是 MVVM？我不知道。说实话，我只在学校里学过 MVC，为了在这里列出其他选项，还专门去搜索了一下。</p>
+<p>这可能让人意外，因为 Android 看上去似乎对应用该怎么写有很强的主张。它提供 Java 语言的 API 和相当高层的概念，看起来像一个典型的应用框架，告诉应用应该如何完成工作。但在大多数情况下，它并不是。</p>
+<p>把 Android 的核心 API 称为“系统框架”（system framework）可能更合适。我们提供的平台 API，大部分是为了定义应用如何与操作系统交互；而对于纯粹发生在应用内部的事情，这些 API 往往并不相关。</p>
+<p>不过，Android 的 API 经常与人们对操作系统 API 的通常预期不同（或者说层次更高），这很容易让人对它们的用法产生误解。</p>
+<p>举个例子，来看操作系统是如何定义“运行一个应用”的。在传统系统中，操作系统与应用之间关于“何时运行”的约定基本就是这样：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">(...)</span> &#123;</span><br><span class="line">    <span class="comment">// 我的应用写在这里！</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>操作系统启动应用，调用它的 <code>main()</code> 函数，然后应用开始运行，做它想做的事，直到它自己决定结束。显然，操作系统在这里没有对应用应该做什么、<code>main</code> 函数内部应该如何设计提出任何要求——那里完全是一张白纸。</p>
+<p>而在 Android 中，我们有意决定不提供 <code>main()</code> 函数，因为我们需要让平台对应用的运行方式拥有更多控制权。具体来说，我们希望构建这样一个系统：用户永远不需要考虑启动和停止应用，而是由系统替他们处理。因此，系统需要更多地了解每个应用内部正在发生什么，并且能够在需要时，以各种定义明确的方式启动应用，即使它当前没有在运行。</p>
+<p>为此，我们把应用传统的 <code>main</code> 入口拆分成几种不同类型的、系统可以与应用进行的交互。这就是 Android 开发者很快就会熟悉的 Activity、BroadcastReceiver、Service 和 ContentProvider 这几套 API。</p>
+<p>这些类看起来像是在告诉你应用内部应该如何工作，但它们并不是！事实上，它们讲的全都是你的应用需要如何与系统交互（以及系统如何协调它与其他应用之间的交互）。只要与系统的这些交互正常进行，我们并不在意应用内部发生了什么。</p>
+<p>为了说明这一点，下面简单看一下这几套 API，以及它们对 Android 系统真正意味着什么。</p>
+<h2 id="Activity"><a href="#Activity" class="headerlink" title="Activity"></a>Activity</h2><p>Activity 是应用与用户交互的入口。从系统的角度看，它为系统与应用之间提供的关键交互是：</p>
+<ol>
+<li>跟踪用户当前关心的内容（屏幕上显示的内容），确保承载它的进程保持运行。</li>
+<li>知道之前使用过的进程中包含用户可能返回的内容（已停止的 Activity），从而更优先地保留这些进程。</li>
+<li>帮助应用处理进程被杀死的情况，让用户返回时能看到恢复了之前状态的 Activity。</li>
+<li>为应用之间实现用户操作流程提供一种由系统协调的方式。（最典型的例子就是分享。）</li>
+</ol>
+<h3 id="我们不关心的部分"><a href="#我们不关心的部分" class="headerlink" title="我们不关心的部分"></a>我们不关心的部分</h3><p>一旦进入了你的 UI 的这个入口，我们其实并不关心你在内部如何组织流程。你可以全部放在一个 Activity 里手动切换 View，可以使用 Fragment（我们提供的一个便利框架）或其他框架，也可以拆分成更多的内部 Activity，或者根据需要三种方式混用。只要你遵守 Activity 的高层约定（以正确的状态启动，并能保存和恢复当前状态），对系统来说就没有区别。</p>
+<h2 id="BroadcastReceiver"><a href="#BroadcastReceiver" class="headerlink" title="BroadcastReceiver"></a>BroadcastReceiver</h2><p>BroadcastReceiver 是系统向应用投递事件的机制，这些事件可能发生在常规的用户操作流程之外。最重要的是，因为它是进入应用的另一个定义明确的入口，所以即使应用当前没有运行，系统也可以把广播投递给它。例如，应用可以设置一个闹钟，到时发出一条通知提醒用户即将发生的事件；由于闹钟是投递给应用的 BroadcastReceiver 的，应用无需一直运行到闹钟触发。</p>
+<h3 id="我们不关心的部分-1"><a href="#我们不关心的部分-1" class="headerlink" title="我们不关心的部分"></a>我们不关心的部分</h3><p>在应用内部分发事件是完全不同的另一回事。无论你使用某个事件总线框架、实现自己的回调机制，还是别的方式……都没有理由使用系统的广播机制，因为你并不是在跨应用分发事件。（事实上，有充分的理由不这样做：如果用全局广播机制来实现应用内部逻辑，会带来大量不必要的开销和许多潜在的安全问题。）我们确实提供了 LocalBroadcastManager 这个便利类，它实现了一个纯进程内的 Intent 分发机制，API 与系统 API 类似，如果你恰好喜欢这种 API，可以使用它。但同样，对于纯粹发生在应用内部的事情，并没有理由优先选择它而不是其他方案。</p>
+<h2 id="Service"><a href="#Service" class="headerlink" title="Service"></a>Service</h2><p>Service 是一个通用的入口，用于出于各种原因让应用在后台保持运行。实际上，Service 向系统传达了两种截然不同的语义，影响系统如何管理应用：</p>
+<p><strong>启动的服务（started service）</strong> 只是告诉系统：出于某种原因，“让我一直运行，直到我说完成为止”。这可能是为了在后台同步数据，或者在用户离开应用后继续播放音乐。这两个例子也代表了两种不同类型的启动服务，系统对它们的处理方式不同：</p>
+<ul>
+<li>音乐播放是用户直接感知到的，所以应用会告诉系统它希望成为前台服务，并显示一条通知告知用户。在这种情况下，系统知道应该尽最大努力保持该服务所在的进程运行，因为如果它消失了，用户会不满意。</li>
+<li>普通的后台服务不是用户直接感知到正在运行的，所以系统在管理其进程时有更大的自由。如果需要内存来处理用户更直接关心的事情，系统可能会允许杀死它（并在稍后某个时候重新启动这个服务）。</li>
+</ul>
+<p><strong>绑定的服务（bound service）</strong> 之所以运行，是因为其他应用（或系统）表示它想要使用这个服务。这本质上是服务向另一个进程提供 API。因此系统知道这些进程之间存在依赖关系：如果进程 A 绑定了进程 B 中的服务，系统就知道需要为了 A 而保持进程 B（及其服务）运行。此外，如果进程 A 是用户关心的，系统也会把进程 B 视为用户关心的。</p>
+<p>由于 Service 的灵活性（无论好坏），它已经成为构建各种更高层系统概念的一个非常有用的基础组件。动态壁纸、通知监听器、屏保、输入法、无障碍服务以及许多其他核心系统功能，都是以 Service 的形式构建的：由应用实现这些服务，系统在需要它们运行时绑定它们。</p>
+<h3 id="我们不关心的部分-2"><a href="#我们不关心的部分-2" class="headerlink" title="我们不关心的部分"></a>我们不关心的部分</h3><p>Android 不关心你的应用内部那些不影响进程管理方式的事情，所以在这些场景下没有理由使用 Service。例如，如果你想启动一个后台操作为 UI 下载数据，就不应该为此使用 Service。在这种情况下，不告诉系统“保持我的进程运行”其实很重要，因为它确实不需要这样做，而系统在管理它和用户正在做的其他事情时，拥有更多自由会更好。</p>
+<p>如果你只是创建一个简单的后台线程（或任何你想用的非 Service 机制）来执行下载，就能得到你想要的语义：当用户停留在你的 UI 中时，系统会因此保持你的进程运行，下载不会被中断；当用户离开你的 UI 后，你的进程仍会被保留（处于缓存状态），只要它占用的内存没有被其他地方需要，就可以继续下载。</p>
+<p>同样，为了把应用的不同部分连接起来，也没有理由去绑定一个与绑定方运行在同一进程中的服务。这样做并不会造成实际的危害——系统只会看到进程对自身的依赖，因此不会比平时更努力地保留它——但对你和系统来说都是一堆不必要的工作。你完全可以使用单例或其他常规的进程内模式来连接应用的各个部分。</p>
+<h2 id="ContentProvider"><a href="#ContentProvider" class="headerlink" title="ContentProvider"></a>ContentProvider</h2><p>最后，ContentProvider 是一种相当专门的机制，用于把应用中的数据发布给其他地方使用。人们通常把它看作数据库之上的一层抽象，因为它为这种常见场景内置了大量 API 和支持……但从系统设计的角度看，这并不是它的意义所在。</p>
+<p>对系统而言，ContentProvider 是进入应用的一个入口，用于发布以 URI 方案标识的具名数据项。因此，应用可以自行决定如何把它包含的数据映射到一个 URI 命名空间，并把这些 URI 分发给其他实体，后者再通过 URI 访问数据。这使得系统在管理应用时可以做到以下几件事：</p>
+<ul>
+<li>分发一个 URI 并不要求应用保持运行，所以这些 URI 可以在拥有它们的应用已经停止运行的情况下四处传递。只有当有人对系统说“把这个 URI 对应的数据给我”时，系统才需要确保拥有该数据的应用正在运行，以便请求应用取回并返回数据。</li>
+<li>这些 URI 还提供了一种重要的细粒度安全模型。例如，应用可以把自己的某张图片的 URI 放到剪贴板上，同时保持自己的 ContentProvider 处于锁定状态，任何人都无法随意访问。当另一个应用从剪贴板取出这个 URI 时，系统可以给它一个临时的“URI 权限授予”（URI permission grant），让它只能访问该 URI 背后的数据，而无法访问应用中的其他任何内容。</li>
+</ul>
+<h3 id="我们不关心的部分-3"><a href="#我们不关心的部分-3" class="headerlink" title="我们不关心的部分"></a>我们不关心的部分</h3><p>ContentProvider 背后的数据如何管理并不重要。如果你不需要在 SQLite 数据库中存放结构化数据，就不要使用 SQLite。例如，FileProvider 辅助类就提供了一种简单的方式，通过 ContentProvider 对外提供应用中的原始文件。</p>
+<p>另外，如果你的应用并不对外发布数据供他人使用，就根本没有必要使用 ContentProvider。确实，由于围绕 ContentProvider 构建了各种辅助工具，用它把数据存进 SQLite 数据库、再填充到 ListView 这类 UI 元素中会比较方便。但如果这些东西让你要做的事情变得更困难，那就放心地不用它，改用更适合你的应用的数据模型。</p>
+<h2 id="译者补充"><a href="#译者补充" class="headerlink" title="译者补充"></a>译者补充</h2><p>原文发表后，Android 平台和官方指导发生了一些变化：</p>
+<ul>
+<li><strong>官方架构指导</strong>：Google 在 2017 年的 Google I&#x2F;O 上发布了 Architecture Components（ViewModel、LiveData、Room 等），之后又发布了官方的<a target="_blank" rel="noopener" href="https://developer.android.com/topic/architecture">应用架构指南</a>。平台团队不对应用内部架构做规定，但 Jetpack 团队给出了推荐做法。两者并不矛盾：四大组件仍然只是应用与系统交互的入口，架构指南也建议不要把业务逻辑和状态放在 Activity 等组件中。</li>
+<li><strong>LocalBroadcastManager</strong>：已被废弃，官方建议改用 LiveData、Flow 等可观察数据类型实现应用内通信，这与原文“没有理由用广播做应用内事件分发”的观点一致。</li>
+<li><strong>BroadcastReceiver</strong>：Android 8.0 起，大多数隐式广播不再投递给在 Manifest 中静态注册的接收器。</li>
+<li><strong>Service</strong>：Android 8.0 起限制后台服务，应用进入后台后不久，其后台服务会被停止。可延后的后台任务官方推荐使用 WorkManager；前台服务的限制也在逐步收紧，Android 14 起必须声明前台服务类型。原文中“为 UI 下载数据不要用 Service”的建议，在这些限制下更加适用。</li>
+</ul>
+
+      </div>
+      <div class="post-copyright">转载请标注原地址：<a href="https://xesam.github.io/2016/05/28/android/2016/2016-05-28-android-design-2/">https://xesam.github.io/2016/05/28/android/2016/2016-05-28-android-design-2/</a></div>
+      
+        <div class="prev-or-next">
+          <div class="post-foot-next">
+            
+              <a href="/2016/05/20/android/2016/2016-05-20-Android-lifecycle/" target="_self">
+                <i class="iconfont icon-chevronleft"></i>
+                <span>上一页</span>
+              </a>
+            
+          </div>
+          <div class="post-attach">
+            <span class="post-pubtime">
+              <i class="iconfont icon-updatetime mr-10" title="更新时间"></i>
+              2026-12-16 14:01:35
+            </span>
+            
+                  <span class="post-categories">
+                    <i class="iconfont icon-bookmark" title="分类"></i>
+                    
+                    <span class="span--category">
+                      <a href="/categories/android/" title="android">
+                        <b>#</b> android
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+                  <span class="post-tags">
+                    <i class="iconfont icon-tags mr-10" title="标签"></i>
+                    
+                    <span class="span--tag mr-8">
+                      <a href="/tags/android/" title="android">
+                        #android
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+          </div>
+          <div class="post-foot-prev">
+            
+              <a href="/2016/05/30/javascript/2016-05-30-Javascript-Canvas-path/" target="_self">
+                <span>下一页</span>
+                <i class="iconfont icon-chevronright"></i>
+              </a>
+            
+          </div>
+        </div>
+      
+    </div>
+    
+  <div id="btn-catalog" class="btn-catalog">
+    <i class="iconfont icon-catalog"></i>
+  </div>
+  <div class="post-catalog hidden" id="catalog">
+    <div class="title">目录</div>
+    <div class="catalog-content">
+      
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%91%E8%80%85%E6%B3%A8"><span class="toc-text">译者注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E6%96%87"><span class="toc-text">正文</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Activity"><span class="toc-text">Activity</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E4%BB%AC%E4%B8%8D%E5%85%B3%E5%BF%83%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-text">我们不关心的部分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BroadcastReceiver"><span class="toc-text">BroadcastReceiver</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E4%BB%AC%E4%B8%8D%E5%85%B3%E5%BF%83%E7%9A%84%E9%83%A8%E5%88%86-1"><span class="toc-text">我们不关心的部分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Service"><span class="toc-text">Service</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E4%BB%AC%E4%B8%8D%E5%85%B3%E5%BF%83%E7%9A%84%E9%83%A8%E5%88%86-2"><span class="toc-text">我们不关心的部分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ContentProvider"><span class="toc-text">ContentProvider</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E4%BB%AC%E4%B8%8D%E5%85%B3%E5%BF%83%E7%9A%84%E9%83%A8%E5%88%86-3"><span class="toc-text">我们不关心的部分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%91%E8%80%85%E8%A1%A5%E5%85%85"><span class="toc-text">译者补充</span></a></li></ol>
+      
+    </div>
+  </div>
+
+  
+<script src="/js/catalog.js"></script>
+
+
+
+
+    
+      <div class="comments-container">
+        
+
+
+
+
+
+
+
+      </div>
+    
+  </div>
+
+
+        
+<div class="footer">
+  <div class="social">
+    <ul>
+      
+        <li>
+          
+              <a title="github" target="_blank" rel="noopener" href="https://github.com/xesam">
+                <i class="iconfont icon-github"></i>
+              </a>
+              
+        </li>
+        
+        <li>
+          
+            <a title="email" href="mailto:xesam@outlook.com">
+              <i class="iconfont icon-envelope"></i>
+            </a>
+            
+        </li>
+        
+    </ul>
+  </div>
+  
+    
+    <div class="footer-more">
+      
+        <a href="https://xesam.github.io/">Copyright © 2026</a>
+        
+    </div>
+  
+    
+    <div class="footer-more">
+      
+        <a target="_blank" rel="noopener" href="https://hexo.io">Powered by Hexo</a>
+        
+    </div>
+  
+  
+</div>
+
+      </div>
+
+      <div class="tools-bar">
+        <div class="back-to-top tools-bar-item hidden">
+  <a href="javascript: void(0)">
+    <i class="iconfont icon-chevronup"></i>
+  </a>
+</div>
+
+
+<script src="/js/backtotop.js"></script>
+
+
+
+        
+
+
+        
+  <div class="tools-bar-item theme-icon" id="switch-color-scheme">
+    <a href="javascript: void(0)">
+      <i id="theme-icon" class="iconfont icon-moon"></i>
+    </a>
+  </div>
+
+  
+<script src="/js/colorscheme.js"></script>
+
+
+
+
+
+        
+
+      </div>
+    </div>
+  </body>
+</html>

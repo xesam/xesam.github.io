@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN" color-mode="light">
+
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="xesam" />
+  <!-- Open Graph Description 简短摘要-->
+  
+  <!-- 用于搜索引擎的文章摘要 -->
+  
+  
+  
+  <title>
+    
+      Vibe Coding 中的国际化：分清 location、language 与 locale 
+      
+      
+      |
+    
+     xesam.github.io
+  </title>
+
+  
+    <link rel="apple-touch-icon" href="/images/favicon.png">
+    <link rel="icon" href="/images/favicon.png">
+  
+
+  <!-- Raleway-Font -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway&display=swap" rel="stylesheet">
+
+  <!-- hexo site css -->
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="//at.alicdn.com/t/font_1886449_67xjft27j1l.css" />
+  <!-- 代码块风格 -->
+  
+
+  <!-- jquery3.3.1 -->
+  
+    <script defer type="text/javascript" src="/plugins/jquery.min.js"></script>
+  
+
+  <!-- fancybox -->
+  
+    <link href="/plugins/jquery.fancybox.min.css" rel="stylesheet">
+    <script defer type="text/javascript" src="/plugins/jquery.fancybox.min.js"></script>
+  
+  
+<script src="/js/fancybox.js"></script>
+
+
+  
+
+  
+
+  <script>
+    var html = document.documentElement
+    const colorMode = localStorage.getItem('color-mode')
+    if (colorMode) {
+      document.documentElement.setAttribute('color-mode', colorMode)
+    }
+  </script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+  <body>
+    <div id="app">
+      <div class="header">
+  <div class="avatar">
+    <!-- <a href="/">
+      
+        <img src="/images/avatar.png" alt="">
+      
+    </a> -->
+    <div class="nickname"><a href="/">Just Do IT</a></div>
+  </div>
+  <div class="navbar">
+    <ul>
+      
+        <li class="nav-item" data-path="/">
+          <a href="/">Home</a>
+        </li>
+      
+        <li class="nav-item" data-path="/archives/">
+          <a href="/archives/">Archives</a>
+        </li>
+      
+        <li class="nav-item" data-path="/categories/">
+          <a href="/categories/">Categories</a>
+        </li>
+      
+        <li class="nav-item" data-path="/tags/">
+          <a href="/tags/">Tags</a>
+        </li>
+      
+    </ul>
+  </div>
+</div>
+
+
+<script src="/js/activeNav.js"></script>
+
+
+
+      <div class="flex-container">
+        <!-- 文章详情页，展示文章具体内容，url形式：https://yoursite/文章标题/ -->
+<!-- 同时为「标签tag」，「朋友friend」，「分类categories」，「关于about」页面的承载页面，具体展示取决于page.type -->
+
+
+  <!-- LaTex Display -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    }
+  </script>
+
+
+
+
+
+  <!-- clipboard -->
+
+  
+    <script async type="text/javascript" src="https://cdn.jsdelivr.net/npm/clipboard@2.0.10/dist/clipboard.min.js"></script>
+  
+  
+<script src="/js/codeCopy.js"></script>
+
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+  <!-- 文章内容页 url形式：https://yoursite/文章标题/ -->
+  <div class="container post-details" id="post-details">
+    <div class="post-content">
+      <div class="post-title">Vibe Coding 中的国际化：分清 location、language 与 locale</div>
+      <div class="post-attach">
+        <span class="post-pubtime">
+          <!-- <i class="iconfont icon-updatetime mr-10" title="更新时间"></i> -->
+          <!-- 2026-12-16 12:08:16 -->
+          <i class="iconfont icon-updatetime mr-10"></i>
+          2026-12-16 10:00:00
+        </span>
+        
+              <span class="post-categories">
+                <i class="iconfont icon-bookmark" title="分类"></i>
+                
+                <span class="span--category">
+                  <a href="/categories/software/" title="software">
+                    <b>#</b> software
+                  </a>
+                </span>
+                
+              </span>
+          
+              <span class="post-tags">
+                <i class="iconfont icon-tags mr-10" title="标签"></i>
+                
+                <span class="span--tag mr-8">
+                  <a href="/tags/software/" title="software">
+                    #software
+                  </a>
+                </span>
+                
+              </span>
+          
+      </div>
+      <div class="markdown-body">
+        <p>让 AI 生成一个“支持多语言”的应用并不难，难的是它生成的数据模型是否正确。最常见的问题是：AI 用一个 <code>locale</code> 字段同时表示用户在哪里、用户读什么语言、日期和货币按什么格式显示，结果在“人在中国、界面用英文、金额按人民币结算”这类真实场景里出错。</p>
+<p>本文先说明 <code>location</code>、<code>language</code>、<code>locale</code> 三个概念的区别，再给出 Vibe Coding 时可以直接写进提示词或项目规则的最佳实践。</p>
+<span id="more"></span>
+
+<h2 id="1-三个概念分别回答什么问题"><a href="#1-三个概念分别回答什么问题" class="headerlink" title="1. 三个概念分别回答什么问题"></a>1. 三个概念分别回答什么问题</h2><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>回答的问题</th>
+<th>典型取值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>location</code></td>
+<td>地理位置</td>
+<td>用户（设备）在哪里？</td>
+<td><code>CN</code>、经纬度</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>语言偏好</td>
+<td>用户读什么语言？</td>
+<td><code>zh-Hans</code>、<code>en</code></td>
+</tr>
+<tr>
+<td><code>locale</code></td>
+<td>区域语言环境</td>
+<td>内容按哪个地区的习惯格式化？</td>
+<td><code>zh-CN</code>、<code>en-US</code></td>
+</tr>
+</tbody></table>
+<p>一个例子：用户身处中国大陆，手机界面是英文，日期和数字希望按美国习惯显示。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">location = CN</span><br><span class="line">language = en</span><br><span class="line">locale   = en-US</span><br></pre></td></tr></table></figure>
+
+<p>三个值彼此独立，不能互相推导。</p>
+<h3 id="1-1-location：地理位置"><a href="#1-1-location：地理位置" class="headerlink" title="1.1 location：地理位置"></a>1.1 location：地理位置</h3><p>描述用户或设备当前所在的地理区域，通常用 ISO 3166-1 国家&#x2F;地区代码（<code>CN</code>、<code>US</code>、<code>HK</code>、<code>JP</code>）或经纬度表示。</p>
+<p>适用场景：</p>
+<ul>
+<li>天气、地图、附近的服务；</li>
+<li>当地法律法规与服务可用性判断；</li>
+<li>区域性内容（如本地活动、本地价格）。</li>
+</ul>
+<p>需要注意：location 不等于用户的国籍或常住地，IP 归属地也只是 location 的一种近似来源，在使用代理或漫游时并不可靠。</p>
+<h3 id="1-2-language：语言偏好"><a href="#1-2-language：语言偏好" class="headerlink" title="1.2 language：语言偏好"></a>1.2 language：语言偏好</h3><p>描述用户希望阅读的自然语言，用于 UI 文案翻译、错误提示、内容语言选择和多语言资源加载。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">zh       // 中文</span><br><span class="line">zh-Hans  // 简体中文</span><br><span class="line">zh-Hant  // 繁体中文</span><br><span class="line">en       // 英语</span><br><span class="line">ja       // 日语</span><br></pre></td></tr></table></figure>
+
+<p>language 只决定“用什么语言写”，不决定日期、数字和货币格式。</p>
+<h3 id="1-3-locale：区域语言环境"><a href="#1-3-locale：区域语言环境" class="headerlink" title="1.3 locale：区域语言环境"></a>1.3 locale：区域语言环境</h3><p>locale 通常由“语言 + 地区”组成，决定一组文化习惯与数据格式：</p>
+<ul>
+<li>日期与时间格式；</li>
+<li>数字格式（小数点、千位分隔符）；</li>
+<li>货币的显示格式；</li>
+<li>排序规则（collation）；</li>
+<li>复数规则、大小写转换规则。</li>
+</ul>
+<p>同一个日期在不同 locale 下的显示（Node.js 24 实测，不同运行时的 ICU 数据版本可能导致细微差异）：</p>
+<table>
+<thead>
+<tr>
+<th>locale</th>
+<th>语言</th>
+<th>地区</th>
+<th><code>2026-12-16</code> 的默认显示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>zh-CN</code></td>
+<td>中文</td>
+<td>中国大陆</td>
+<td>2026&#x2F;12&#x2F;16</td>
+</tr>
+<tr>
+<td><code>zh-TW</code></td>
+<td>中文</td>
+<td>台湾地区</td>
+<td>2026&#x2F;12&#x2F;16</td>
+</tr>
+<tr>
+<td><code>zh-HK</code></td>
+<td>中文</td>
+<td>香港地区</td>
+<td>16&#x2F;12&#x2F;2026</td>
+</tr>
+<tr>
+<td><code>en-US</code></td>
+<td>英语</td>
+<td>美国</td>
+<td>12&#x2F;16&#x2F;2026</td>
+</tr>
+<tr>
+<td><code>en-GB</code></td>
+<td>英语</td>
+<td>英国</td>
+<td>16&#x2F;12&#x2F;2026</td>
+</tr>
+<tr>
+<td><code>ja-JP</code></td>
+<td>日语</td>
+<td>日本</td>
+<td>2026&#x2F;12&#x2F;16</td>
+</tr>
+</tbody></table>
+<p>数字格式同样随 locale 变化：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> n = <span class="number">1234567.89</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">NumberFormat</span>(<span class="string">&#x27;en-US&#x27;</span>).<span class="title function_">format</span>(n); <span class="comment">// 1,234,567.89</span></span><br><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">NumberFormat</span>(<span class="string">&#x27;de-DE&#x27;</span>).<span class="title function_">format</span>(n); <span class="comment">// 1.234.567,89</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-容易被混进-locale-的另外两个字段"><a href="#1-4-容易被混进-locale-的另外两个字段" class="headerlink" title="1.4 容易被混进 locale 的另外两个字段"></a>1.4 容易被混进 locale 的另外两个字段</h3><ul>
+<li><code>timezone</code>：时区，使用 IANA 时区标识，如 <code>Asia/Shanghai</code>、<code>America/New_York</code>。</li>
+<li><code>currency</code>：货币，使用 ISO 4217 代码，如 <code>CNY</code>、<code>USD</code>、<code>HKD</code>。</li>
+</ul>
+<p><code>en-US</code> 只说明“按美国习惯格式化”，并不说明用户在美国时区，也不说明用户用美元结算：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">NumberFormat</span>(<span class="string">&#x27;en-US&#x27;</span>, &#123; <span class="attr">style</span>: <span class="string">&#x27;currency&#x27;</span>, <span class="attr">currency</span>: <span class="string">&#x27;CNY&#x27;</span> &#125;).<span class="title function_">format</span>(<span class="number">1234.5</span>);</span><br><span class="line"><span class="comment">// CN¥1,234.50</span></span><br></pre></td></tr></table></figure>
+
+<p>货币由业务决定，locale 只负责“怎么显示”。</p>
+<h2 id="2-为什么-AI-生成的代码经常在这里出错"><a href="#2-为什么-AI-生成的代码经常在这里出错" class="headerlink" title="2. 为什么 AI 生成的代码经常在这里出错"></a>2. 为什么 AI 生成的代码经常在这里出错</h2><p>AI 在训练数据中见过大量“简化版”的国际化代码，因此在没有明确约束时，常见以下几种生成结果：</p>
+<ol>
+<li><strong>一个字段管全部</strong>：只有 <code>locale</code>，再用它推导货币和时区，例如 <code>locale === &#39;zh-CN&#39; ? &#39;CNY&#39; : &#39;USD&#39;</code>。</li>
+<li><strong>用 IP 决定语言</strong>：根据 IP 归属地切换界面语言，海外华人或出差用户看到的是看不懂的语言。</li>
+<li><strong>手写格式化</strong>：用字符串拼接日期（<code>$&#123;y&#125;-$&#123;m&#125;-$&#123;d&#125;</code>）或用 <code>toFixed(2)</code> 加逗号处理金额，而不是使用 <code>Intl</code> API。</li>
+<li><strong>标签格式不统一</strong>：同一个项目里同时出现 <code>zh_CN</code>、<code>zh-cn</code>、<code>zh-CN</code>、<code>cn</code>。</li>
+<li><strong>存储本地时间</strong>：数据库里存的是格式化后的字符串或不带时区的本地时间。</li>
+<li><strong>语言写死在 locale 里</strong>：把 <code>zh-TW</code> 直接等同于“繁体中文”，忽略了新加坡用户使用 <code>zh-SG</code>（简体）、香港用户的 <code>zh-HK</code> 等情况。</li>
+</ol>
+<p>这些问题在单一市场的 Demo 里不会暴露，一旦有跨地区用户就会集中出现，而且修改时往往涉及数据库字段和 API 契约，成本很高。所以最好在项目开始时就把规则交给 AI。</p>
+<h2 id="3-最佳实践"><a href="#3-最佳实践" class="headerlink" title="3. 最佳实践"></a>3. 最佳实践</h2><h3 id="3-1-用户偏好模型：五个字段独立维护"><a href="#3-1-用户偏好模型：五个字段独立维护" class="headerlink" title="3.1 用户偏好模型：五个字段独立维护"></a>3.1 用户偏好模型：五个字段独立维护</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">UserPreferences</span> &#123;</span><br><span class="line">  <span class="attr">location</span>?: <span class="built_in">string</span>;  <span class="comment">// ISO 3166-1 alpha-2，如 &#x27;CN&#x27;</span></span><br><span class="line">  <span class="attr">language</span>?: <span class="built_in">string</span>;  <span class="comment">// BCP 47 语言标签，如 &#x27;zh-Hans&#x27;</span></span><br><span class="line">  <span class="attr">locale</span>?: <span class="built_in">string</span>;    <span class="comment">// BCP 47 locale，如 &#x27;zh-CN&#x27;</span></span><br><span class="line">  <span class="attr">timezone</span>?: <span class="built_in">string</span>;  <span class="comment">// IANA 时区，如 &#x27;Asia/Shanghai&#x27;</span></span><br><span class="line">  <span class="attr">currency</span>?: <span class="built_in">string</span>;  <span class="comment">// ISO 4217，如 &#x27;CNY&#x27;</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>每个字段只承担一个职责：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>职责</th>
+<th>不应该用来做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>location</code></td>
+<td>地理相关业务</td>
+<td>决定界面语言</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>选择翻译资源</td>
+<td>决定数字、日期格式</td>
+</tr>
+<tr>
+<td><code>locale</code></td>
+<td>格式化日期、数字、排序</td>
+<td>决定货币、时区</td>
+</tr>
+<tr>
+<td><code>timezone</code></td>
+<td>时间的展示与计算</td>
+<td>从 locale 推导</td>
+</tr>
+<tr>
+<td><code>currency</code></td>
+<td>金额的计价单位</td>
+<td>从 locale 或 location 推导</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-取值来源与优先级"><a href="#3-2-取值来源与优先级" class="headerlink" title="3.2 取值来源与优先级"></a>3.2 取值来源与优先级</h3><p>每个字段都应当有明确的来源优先级，用户的显式设置永远最高：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    A[用户显式设置] --&gt; B[账号中保存的偏好]</span><br><span class="line">    B --&gt; C[系统/浏览器设置]</span><br><span class="line">    C --&gt; D[应用默认值]</span><br></pre></td></tr></table></figure>
+
+<p>各字段的推荐默认来源：</p>
+<ul>
+<li><code>language</code> &#x2F; <code>locale</code>：浏览器的 <code>navigator.languages</code>、HTTP <code>Accept-Language</code> 请求头、操作系统设置。</li>
+<li><code>timezone</code>：<code>Intl.DateTimeFormat().resolvedOptions().timeZone</code>。</li>
+<li><code>location</code>：定位授权结果，其次是 IP 归属地；只用于地理业务。</li>
+<li><code>currency</code>：由业务规则决定（如账户开户地区、商品售卖地区），不从 locale 推导。</li>
+</ul>
+<h3 id="3-3-统一使用-BCP-47-标签并规范化"><a href="#3-3-统一使用-BCP-47-标签并规范化" class="headerlink" title="3.3 统一使用 BCP 47 标签并规范化"></a>3.3 统一使用 BCP 47 标签并规范化</h3><ul>
+<li>使用连字符 <code>zh-CN</code>，不使用下划线 <code>zh_CN</code>（后者是 POSIX&#x2F;Java 的旧格式，需要在系统边界做转换）。</li>
+<li>入库和传输前统一规范化：</li>
+</ul>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Intl</span>.<span class="title function_">getCanonicalLocales</span>([<span class="string">&#x27;EN-us&#x27;</span>, <span class="string">&#x27;zh-hant-tw&#x27;</span>]);</span><br><span class="line"><span class="comment">// [&#x27;en-US&#x27;, &#x27;zh-Hant-TW&#x27;]</span></span><br><span class="line"></span><br><span class="line"><span class="title class_">Intl</span>.<span class="title function_">getCanonicalLocales</span>(<span class="string">&#x27;zh_CN&#x27;</span>);</span><br><span class="line"><span class="comment">// RangeError：不是合法的 BCP 47 标签</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>中文场景优先用文字（script）子标签区分简繁：<code>zh-Hans</code>、<code>zh-Hant</code>。需要从 locale 推断文字时，用 <code>Intl.Locale</code> 的 <code>maximize()</code>，不要自己写映射表：</li>
+</ul>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">Locale</span>(<span class="string">&#x27;zh-TW&#x27;</span>).<span class="title function_">maximize</span>().<span class="title function_">toString</span>(); <span class="comment">// &#x27;zh-Hant-TW&#x27;</span></span><br><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">Locale</span>(<span class="string">&#x27;zh-CN&#x27;</span>).<span class="title function_">maximize</span>().<span class="title function_">toString</span>(); <span class="comment">// &#x27;zh-Hans-CN&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-4-格式化一律交给-Intl，不手写"><a href="#3-4-格式化一律交给-Intl，不手写" class="headerlink" title="3.4 格式化一律交给 Intl，不手写"></a>3.4 格式化一律交给 Intl，不手写</h3><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>使用的 API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>日期时间</td>
+<td><code>Intl.DateTimeFormat</code></td>
+</tr>
+<tr>
+<td>数字、货币、百分比</td>
+<td><code>Intl.NumberFormat</code></td>
+</tr>
+<tr>
+<td>相对时间（“昨天”“3 分钟前”）</td>
+<td><code>Intl.RelativeTimeFormat</code></td>
+</tr>
+<tr>
+<td>复数（1 item &#x2F; 2 items）</td>
+<td><code>Intl.PluralRules</code></td>
+</tr>
+<tr>
+<td>排序</td>
+<td><code>Intl.Collator</code></td>
+</tr>
+</tbody></table>
+<p>排序是一个容易被忽视的例子：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> names = [<span class="string">&#x27;张三&#x27;</span>, <span class="string">&#x27;李四&#x27;</span>, <span class="string">&#x27;王五&#x27;</span>, <span class="string">&#x27;阿明&#x27;</span>];</span><br><span class="line"></span><br><span class="line">names.<span class="title function_">sort</span>();</span><br><span class="line"><span class="comment">// [&#x27;张三&#x27;, &#x27;李四&#x27;, &#x27;王五&#x27;, &#x27;阿明&#x27;]（按 UTF-16 编码排序）</span></span><br><span class="line"></span><br><span class="line">names.<span class="title function_">sort</span>(<span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">Collator</span>(<span class="string">&#x27;zh-CN&#x27;</span>).<span class="property">compare</span>);</span><br><span class="line"><span class="comment">// [&#x27;阿明&#x27;, &#x27;李四&#x27;, &#x27;王五&#x27;, &#x27;张三&#x27;]（按拼音排序）</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-5-时间：存储用-UTC，展示时再转换"><a href="#3-5-时间：存储用-UTC，展示时再转换" class="headerlink" title="3.5 时间：存储用 UTC，展示时再转换"></a>3.5 时间：存储用 UTC，展示时再转换</h3><ul>
+<li>数据库存 UTC 时间戳或 ISO 8601 字符串（带 <code>Z</code> 或时区偏移）。</li>
+<li>展示时同时传入 <code>locale</code> 和 <code>timezone</code>：</li>
+</ul>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> t = <span class="keyword">new</span> <span class="title class_">Date</span>(<span class="string">&#x27;2026-12-16T08:30:00Z&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">DateTimeFormat</span>(<span class="string">&#x27;zh-CN&#x27;</span>, &#123;</span><br><span class="line">  <span class="attr">timeZone</span>: <span class="string">&#x27;Asia/Shanghai&#x27;</span>, <span class="attr">dateStyle</span>: <span class="string">&#x27;long&#x27;</span>, <span class="attr">timeStyle</span>: <span class="string">&#x27;short&#x27;</span>,</span><br><span class="line">&#125;).<span class="title function_">format</span>(t);</span><br><span class="line"><span class="comment">// 2026年12月16日 16:30</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">new</span> <span class="title class_">Intl</span>.<span class="title class_">DateTimeFormat</span>(<span class="string">&#x27;en-US&#x27;</span>, &#123;</span><br><span class="line">  <span class="attr">timeZone</span>: <span class="string">&#x27;Asia/Shanghai&#x27;</span>, <span class="attr">dateStyle</span>: <span class="string">&#x27;long&#x27;</span>, <span class="attr">timeStyle</span>: <span class="string">&#x27;short&#x27;</span>,</span><br><span class="line">&#125;).<span class="title function_">format</span>(t);</span><br><span class="line"><span class="comment">// December 16, 2026 at 4:30 PM</span></span><br></pre></td></tr></table></figure>
+
+<p>同一时刻、同一时区，只有格式随 locale 变化，这正是字段分离的价值。</p>
+<h3 id="3-6-API-契约中显式传递"><a href="#3-6-API-契约中显式传递" class="headerlink" title="3.6 API 契约中显式传递"></a>3.6 API 契约中显式传递</h3><ul>
+<li>请求方通过 <code>Accept-Language</code> 传递语言偏好，服务端在响应中通过 <code>Content-Language</code> 告知实际使用的语言。</li>
+<li>需要时区或货币的接口，用独立参数（如 <code>timezone</code>、<code>currency</code>）传递，不要让服务端从语言推测。</li>
+<li>服务端返回原始数据（UTC 时间、数值金额 + 货币代码），格式化尽量放在展示层完成。</li>
+</ul>
+<h2 id="4-如何把规则交给-AI"><a href="#4-如何把规则交给-AI" class="headerlink" title="4. 如何把规则交给 AI"></a>4. 如何把规则交给 AI</h2><p>Vibe Coding 的关键是把约束写成 AI 能稳定遵守的规则，而不是在每次生成后人工纠错。</p>
+<h3 id="4-1-写进项目规则文件"><a href="#4-1-写进项目规则文件" class="headerlink" title="4.1 写进项目规则文件"></a>4.1 写进项目规则文件</h3><p>把下面这段放进 <code>AGENTS.md</code>、<code>CLAUDE.md</code>、<code>.cursorrules</code> 等项目级规则文件，AI 每次生成代码时都会读取：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">## 国际化规则</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">-</span> 用户偏好拆成五个独立字段：location（ISO 3166-1）、language（BCP 47）、</span><br><span class="line">  locale（BCP 47）、timezone（IANA）、currency（ISO 4217）。</span><br><span class="line"><span class="bullet">-</span> 禁止从 locale 推导 currency 或 timezone；禁止用 IP 归属地决定界面语言。</span><br><span class="line"><span class="bullet">-</span> 语言标签统一使用 BCP 47 连字符格式（zh-CN），入库前用 Intl.getCanonicalLocales 规范化。</span><br><span class="line"><span class="bullet">-</span> 日期、数字、货币、相对时间、复数、排序一律使用 Intl API，禁止手写格式化。</span><br><span class="line"><span class="bullet">-</span> 时间以 UTC 存储，展示时传入 locale 与 timezone。</span><br><span class="line"><span class="bullet">-</span> 金额以「数值 + 货币代码」存储与传输，格式化在展示层完成。</span><br><span class="line"><span class="bullet">-</span> 取值优先级：用户显式设置 &gt; 账号偏好 &gt; 系统/浏览器设置 &gt; 应用默认值。</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-在单次需求中写清楚场景"><a href="#4-2-在单次需求中写清楚场景" class="headerlink" title="4.2 在单次需求中写清楚场景"></a>4.2 在单次需求中写清楚场景</h3><p>与其说“帮我加上多语言支持”，不如把边界条件写出来：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">为设置页增加语言、地区格式、时区、货币四个独立选项。</span><br><span class="line">要求：</span><br><span class="line">1. 四者互不推导，默认值分别来自 navigator.languages、navigator.languages、</span><br><span class="line">   Intl 解析出的时区、业务配置的默认货币。</span><br><span class="line">2. 订单列表的时间和金额使用 Intl 格式化。</span><br><span class="line">3. 补充测试用例：用户 language=en、locale=en-US、timezone=Asia/Shanghai、</span><br><span class="line">   currency=CNY 时，订单时间和金额的显示结果。</span><br></pre></td></tr></table></figure>
+
+<p>最后一条很重要：给 AI 一个“非典型组合”的测试用例，能有效检验它是否真的把字段分开了。</p>
+<h3 id="4-3-生成后的检查清单"><a href="#4-3-生成后的检查清单" class="headerlink" title="4.3 生成后的检查清单"></a>4.3 生成后的检查清单</h3><p>审阅 AI 生成的代码时，重点搜索以下内容：</p>
+<ul>
+<li><input disabled="" type="checkbox"> 是否存在 <code>locale === &#39;zh-CN&#39; ? ... : ...</code> 之类从 locale 推导业务值的分支；</li>
+<li><input disabled="" type="checkbox"> 是否出现 <code>zh_CN</code>、<code>cn</code>、<code>chinese</code> 等非 BCP 47 标签；</li>
+<li><input disabled="" type="checkbox"> 是否有手写的日期拼接、<code>toFixed</code> 加逗号的金额处理；</li>
+<li><input disabled="" type="checkbox"> 数据库中的时间字段是否带时区信息；</li>
+<li><input disabled="" type="checkbox"> 金额字段是否同时存储了货币代码；</li>
+<li><input disabled="" type="checkbox"> 语言切换逻辑是否依赖 IP 归属地；</li>
+<li><input disabled="" type="checkbox"> 测试用例是否覆盖了“语言、地区、时区、货币不一致”的组合。</li>
+</ul>
+<h2 id="5-小结"><a href="#5-小结" class="headerlink" title="5. 小结"></a>5. 小结</h2><ul>
+<li><code>location</code> 回答“在哪里”，<code>language</code> 回答“读什么语言”，<code>locale</code> 回答“按什么习惯格式化”。</li>
+<li><code>timezone</code> 和 <code>currency</code> 是另外两个独立维度，不要隐含在 <code>locale</code> 中。</li>
+<li>五个字段独立维护、各自有明确来源，用户显式设置优先。</li>
+<li>格式化交给 <code>Intl</code>，时间存 UTC，金额存“数值 + 货币代码”。</li>
+<li>在 Vibe Coding 中，把这些规则写进项目规则文件，并用非典型组合的测试用例验证 AI 的输出。</li>
+</ul>
+
+      </div>
+      <div class="post-copyright">转载请标注原地址：<a href="https://xesam.github.io/2026/12/16/software/2026-12-16-locale-language-location/">https://xesam.github.io/2026/12/16/software/2026-12-16-locale-language-location/</a></div>
+      
+        <div class="prev-or-next">
+          <div class="post-foot-next">
+            
+              <a href="/2026/05/01/talk/2026-05-01-talk-ai-agent-economy/" target="_self">
+                <i class="iconfont icon-chevronleft"></i>
+                <span>上一页</span>
+              </a>
+            
+          </div>
+          <div class="post-attach">
+            <span class="post-pubtime">
+              <i class="iconfont icon-updatetime mr-10" title="更新时间"></i>
+              2026-12-16 12:08:16
+            </span>
+            
+                  <span class="post-categories">
+                    <i class="iconfont icon-bookmark" title="分类"></i>
+                    
+                    <span class="span--category">
+                      <a href="/categories/software/" title="software">
+                        <b>#</b> software
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+                  <span class="post-tags">
+                    <i class="iconfont icon-tags mr-10" title="标签"></i>
+                    
+                    <span class="span--tag mr-8">
+                      <a href="/tags/software/" title="software">
+                        #software
+                      </a>
+                    </span>
+                    
+                  </span>
+              
+          </div>
+          <div class="post-foot-prev">
+            
+          </div>
+        </div>
+      
+    </div>
+    
+  <div id="btn-catalog" class="btn-catalog">
+    <i class="iconfont icon-catalog"></i>
+  </div>
+  <div class="post-catalog hidden" id="catalog">
+    <div class="title">目录</div>
+    <div class="catalog-content">
+      
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%89%E4%B8%AA%E6%A6%82%E5%BF%B5%E5%88%86%E5%88%AB%E5%9B%9E%E7%AD%94%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="toc-text">1. 三个概念分别回答什么问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-location%EF%BC%9A%E5%9C%B0%E7%90%86%E4%BD%8D%E7%BD%AE"><span class="toc-text">1.1 location：地理位置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-language%EF%BC%9A%E8%AF%AD%E8%A8%80%E5%81%8F%E5%A5%BD"><span class="toc-text">1.2 language：语言偏好</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-locale%EF%BC%9A%E5%8C%BA%E5%9F%9F%E8%AF%AD%E8%A8%80%E7%8E%AF%E5%A2%83"><span class="toc-text">1.3 locale：区域语言环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E5%AE%B9%E6%98%93%E8%A2%AB%E6%B7%B7%E8%BF%9B-locale-%E7%9A%84%E5%8F%A6%E5%A4%96%E4%B8%A4%E4%B8%AA%E5%AD%97%E6%AE%B5"><span class="toc-text">1.4 容易被混进 locale 的另外两个字段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%BA%E4%BB%80%E4%B9%88-AI-%E7%94%9F%E6%88%90%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%8F%E5%B8%B8%E5%9C%A8%E8%BF%99%E9%87%8C%E5%87%BA%E9%94%99"><span class="toc-text">2. 为什么 AI 生成的代码经常在这里出错</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">3. 最佳实践</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%94%A8%E6%88%B7%E5%81%8F%E5%A5%BD%E6%A8%A1%E5%9E%8B%EF%BC%9A%E4%BA%94%E4%B8%AA%E5%AD%97%E6%AE%B5%E7%8B%AC%E7%AB%8B%E7%BB%B4%E6%8A%A4"><span class="toc-text">3.1 用户偏好模型：五个字段独立维护</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%8F%96%E5%80%BC%E6%9D%A5%E6%BA%90%E4%B8%8E%E4%BC%98%E5%85%88%E7%BA%A7"><span class="toc-text">3.2 取值来源与优先级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E7%BB%9F%E4%B8%80%E4%BD%BF%E7%94%A8-BCP-47-%E6%A0%87%E7%AD%BE%E5%B9%B6%E8%A7%84%E8%8C%83%E5%8C%96"><span class="toc-text">3.3 统一使用 BCP 47 标签并规范化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E6%A0%BC%E5%BC%8F%E5%8C%96%E4%B8%80%E5%BE%8B%E4%BA%A4%E7%BB%99-Intl%EF%BC%8C%E4%B8%8D%E6%89%8B%E5%86%99"><span class="toc-text">3.4 格式化一律交给 Intl，不手写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E6%97%B6%E9%97%B4%EF%BC%9A%E5%AD%98%E5%82%A8%E7%94%A8-UTC%EF%BC%8C%E5%B1%95%E7%A4%BA%E6%97%B6%E5%86%8D%E8%BD%AC%E6%8D%A2"><span class="toc-text">3.5 时间：存储用 UTC，展示时再转换</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-API-%E5%A5%91%E7%BA%A6%E4%B8%AD%E6%98%BE%E5%BC%8F%E4%BC%A0%E9%80%92"><span class="toc-text">3.6 API 契约中显式传递</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%A6%82%E4%BD%95%E6%8A%8A%E8%A7%84%E5%88%99%E4%BA%A4%E7%BB%99-AI"><span class="toc-text">4. 如何把规则交给 AI</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%86%99%E8%BF%9B%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%99%E6%96%87%E4%BB%B6"><span class="toc-text">4.1 写进项目规则文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E5%9C%A8%E5%8D%95%E6%AC%A1%E9%9C%80%E6%B1%82%E4%B8%AD%E5%86%99%E6%B8%85%E6%A5%9A%E5%9C%BA%E6%99%AF"><span class="toc-text">4.2 在单次需求中写清楚场景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E7%94%9F%E6%88%90%E5%90%8E%E7%9A%84%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="toc-text">4.3 生成后的检查清单</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%B0%8F%E7%BB%93"><span class="toc-text">5. 小结</span></a></li></ol>
+      
+    </div>
+  </div>
+
+  
+<script src="/js/catalog.js"></script>
+
+
+
+
+    
+      <div class="comments-container">
+        
+
+
+
+
+
+
+
+      </div>
+    
+  </div>
+
+
+        
+<div class="footer">
+  <div class="social">
+    <ul>
+      
+        <li>
+          
+              <a title="github" target="_blank" rel="noopener" href="https://github.com/xesam">
+                <i class="iconfont icon-github"></i>
+              </a>
+              
+        </li>
+        
+        <li>
+          
+            <a title="email" href="mailto:xesam@outlook.com">
+              <i class="iconfont icon-envelope"></i>
+            </a>
+            
+        </li>
+        
+    </ul>
+  </div>
+  
+    
+    <div class="footer-more">
+      
+        <a href="https://xesam.github.io/">Copyright © 2026</a>
+        
+    </div>
+  
+    
+    <div class="footer-more">
+      
+        <a target="_blank" rel="noopener" href="https://hexo.io">Powered by Hexo</a>
+        
+    </div>
+  
+  
+</div>
+
+      </div>
+
+      <div class="tools-bar">
+        <div class="back-to-top tools-bar-item hidden">
+  <a href="javascript: void(0)">
+    <i class="iconfont icon-chevronup"></i>
+  </a>
+</div>
+
+
+<script src="/js/backtotop.js"></script>
+
+
+
+        
+
+
+        
+  <div class="tools-bar-item theme-icon" id="switch-color-scheme">
+    <a href="javascript: void(0)">
+      <i id="theme-icon" class="iconfont icon-moon"></i>
+    </a>
+  </div>
+
+  
+<script src="/js/colorscheme.js"></script>
+
+
+
+
+
+        
+
+      </div>
+    </div>
+  </body>
+</html>
